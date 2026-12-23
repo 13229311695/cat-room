@@ -1,0 +1,3573 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>猫咪小屋 · 桌宠养成</title>
+<style>
+/* ===================== 基础与主题 ===================== */
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg1:#FFF8F0; --bg2:#FFEDE0; --bg3:#F6EFFA;
+  --card:rgba(255,255,255,.72); --card2:rgba(255,255,255,.92);
+  --line:rgba(58,51,64,.10);
+  --text:#3A3340; --sub:#8A8093; --muted:#B3AABE;
+  --brand:#F58FA1; --brand2:#FFC48A; --mint:#8FD3C4; --lav:#C7BCF0;
+  --shadow:0 10px 30px rgba(150,120,130,.14), 0 2px 8px rgba(150,120,130,.08);
+  --shadow-lg:0 24px 60px rgba(120,100,120,.18);
+  --radius:20px;
+  --c-full:#FFB86B; --c-water:#78C6E6; --c-mood:#F79BB6; --c-energy:#A9D48E;
+  --c-clean:#C6B8F0; --c-health:#8FD3C4; --c-bond:#F6C86B;
+}
+html[data-theme="dark"]{
+  --bg1:#17131C; --bg2:#211A28; --bg3:#191A26;
+  --card:rgba(48,40,56,.66); --card2:rgba(40,34,48,.94);
+  --line:rgba(255,255,255,.10);
+  --text:#F4EFF7; --sub:#B3A9BF; --muted:#8C8399;
+  --shadow:0 10px 30px rgba(0,0,0,.34), 0 2px 8px rgba(0,0,0,.22);
+  --shadow-lg:0 24px 60px rgba(0,0,0,.5);
+}
+html,body{height:100%;}
+body{
+  margin:0; color:var(--text);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(1200px 700px at 12% -8%, var(--bg2), transparent 62%),
+    radial-gradient(1000px 600px at 92% 6%, var(--bg3), transparent 55%),
+    linear-gradient(160deg,var(--bg1),var(--bg1));
+  background-attachment:fixed;
+  overflow:hidden; transition:background .5s ease,color .3s ease;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;color:inherit;border:none;background:none;cursor:pointer;}
+input,select{font-family:inherit;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:rgba(150,130,150,.28);border-radius:20px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ===================== 顶栏 ===================== */
+.topbar{
+  position:relative; z-index:30;
+  display:flex;align-items:center;gap:12px;
+  padding:14px 22px 10px; height:70px;
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-mark{
+  width:38px;height:38px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--brand2),var(--brand));
+  box-shadow:0 6px 16px rgba(245,143,161,.34);
+}
+.brand-mark svg{width:20px;height:20px;}
+.brand h1{margin:0;font-size:17px;letter-spacing:.5px;font-weight:800;}
+.brand small{display:block;font-size:10px;color:var(--sub);font-weight:600;letter-spacing:1.6px;text-transform:uppercase;}
+.tb-spacer{flex:1;}
+.pill{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 14px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  font-size:13px;font-weight:600;box-shadow:var(--shadow);
+}
+.pill .lv{color:var(--sub);font-weight:600;font-size:11.5px;}
+.coin-chip{
+  display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
+  background:linear-gradient(135deg,rgba(255,196,138,.9),rgba(255,224,180,.9));
+  color:#7A4E22;font-weight:800;font-size:13px;border:1px solid rgba(255,255,255,.6);
+  box-shadow:0 6px 16px rgba(255,180,110,.3);cursor:pointer;
+}
+.coin-chip svg{width:15px;height:15px;}
+.icon-btn{
+  position:relative;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;
+  background:var(--card);border:1px solid var(--line);backdrop-filter:blur(14px);
+  transition:transform .18s ease,box-shadow .18s,background .2s;
+  font-size:16px;
+}
+.icon-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+.icon-btn:active{transform:scale(.94);}
+.icon-btn .dot{
+  position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;
+  background:var(--brand);box-shadow:0 0 0 2px var(--bg1);animation:pulse 1.6s infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.65}}
+
+/* ===================== 主布局 ===================== */
+.main{
+  position:relative;z-index:10;
+  height:calc(100vh - 70px - 88px);
+  padding:0 22px 6px;
+  display:grid;grid-template-columns:1fr 326px;gap:20px;
+}
+.stagewrap{position:relative;display:flex;flex-direction:column;gap:12px;min-width:0;}
+.stage{
+  position:relative;flex:1;border-radius:28px;overflow:hidden;
+  background:var(--room-bg,linear-gradient(170deg,#FFF6EA,#FFE9DC));
+  box-shadow:var(--shadow-lg), inset 0 0 0 1px rgba(255,255,255,.5);
+  transition:background .8s ease; isolation:isolate;
+}
+.scene{position:absolute;inset:0;}
+.ambient{position:absolute;inset:0;pointer-events:none;}
+.ambient canvas{width:100%;height:100%;display:block;}
+.stage-vignette{
+  position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(120% 90% at 50% 38%,transparent 42%,rgba(60,40,60,.14) 100%);
+}
+.glass-hint{
+  position:absolute;left:16px;top:14px;z-index:8;
+  display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
+  background:rgba(255,255,255,.5);backdrop-filter:blur(10px);
+  font-size:11.5px;color:#6C6270;font-weight:600;
+  border:1px solid rgba(255,255,255,.6);pointer-events:none;
+  transition:opacity .5s;
+}
+html[data-theme="dark"] .glass-hint{background:rgba(50,44,60,.5);color:#D9D2E2;border-color:rgba(255,255,255,.14);}
+
+/* ===================== 猫咪 ===================== */
+.cat-host{
+  position:absolute;will-change:transform,left,top;
+  transform-origin:50% 100%;cursor:grab;z-index:5;
+  transition:filter .4s;
+  touch-action:none;
+}
+.cat-host:active{cursor:grabbing;}
+.cat-host.dragging{cursor:grabbing;filter:drop-shadow(0 18px 26px rgba(80,60,80,.28));}
+.cat-svg{width:100%;display:block;overflow:visible;}
+.cat-shadow{
+  position:absolute;left:50%;bottom:6%;width:64%;height:22px;
+  transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(70,55,75,.26),rgba(70,55,75,0) 72%);
+  transition:opacity .4s;
+}
+.cat-host.hop .cat-svg{animation:hopArc .62s cubic-bezier(.3,.7,.35,1);}
+@keyframes hopArc{
+  0%{transform:translateY(0) scale(1,1)}18%{transform:translateY(0) scale(1.1,.86)}
+  45%{transform:translateY(-58px) scale(.95,1.05)}72%{transform:translateY(0) scale(1.08,.9)}
+  84%{transform:translateY(-8px) scale(1,1)}100%{transform:translateY(0)}
+}
+.cat-host.landed .cat-svg{animation:landSquash .32s ease;}
+@keyframes landSquash{0%{transform:scale(1.14,.8)}60%{transform:scale(.96,1.06)}100%{transform:scale(1)}}
+
+/* 气泡 */
+.bubble{
+  position:absolute;z-index:9;max-width:220px;padding:10px 14px;border-radius:16px;
+  background:rgba(255,255,255,.94);color:#4A3F52;font-size:12.5px;line-height:1.55;font-weight:600;
+  box-shadow:0 8px 22px rgba(120,95,120,.22);border:1px solid rgba(255,255,255,.8);
+  opacity:0;transform:translateY(8px) scale(.94);transition:opacity .22s,transform .28s cubic-bezier(.2,1.2,.4,1);
+  pointer-events:none;text-align:center;
+}
+html[data-theme="dark"] .bubble{background:rgba(48,42,56,.96);color:#F2ECF6;border-color:rgba(255,255,255,.14);}
+.bubble.show{opacity:1;transform:translateY(0) scale(1);}
+.bubble::after{
+  content:"";position:absolute;bottom:-7px;left:50%;margin-left:-7px;
+  border:7px solid transparent;border-top-color:rgba(255,255,255,.94);
+}
+html[data-theme="dark"] .bubble::after{border-top-color:rgba(48,42,56,.96);}
+.bubble.small{font-size:11.5px;padding:7px 11px;max-width:180px;}
+.bubble.heart{background:linear-gradient(135deg,#FFF0F4,#FFE3EC);color:#B64A6C;}
+.bubble.heart::after{border-top-color:#FFE9F0;}
+
+/* 舞台底栏（快捷互动） */
+.stage-bar{
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  padding:0 4px;
+}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:12px;
+  background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:700;
+  backdrop-filter:blur(12px);transition:.18s;box-shadow:0 4px 12px rgba(150,120,140,.08);
+}
+.chip:hover{transform:translateY(-2px);background:var(--card2);box-shadow:var(--shadow);}
+.chip:active{transform:scale(.96);}
+.chip .k{font-size:14px;}
+.chip.primary{background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(245,143,161,.32);}
+.chip.ghost{background:transparent;border-style:dashed;color:var(--sub);}
+
+/* 侧栏 */
+.side{display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:6px;min-height:0;}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:var(--shadow);
+}
+.card-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.card-title h3{margin:0;font-size:12.5px;font-weight:800;letter-spacing:.6px;color:var(--sub);text-transform:uppercase;}
+.card-title .mini{font-size:11px;color:var(--muted);font-weight:700;}
+
+/* 宠物卡 */
+.pet-card{display:flex;gap:12px;align-items:center;}
+.pet-avatar{
+  width:54px;height:54px;border-radius:18px;overflow:hidden;flex:0 0 auto;
+  background:linear-gradient(135deg,#F3E9FF,#FFE9E1);display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 -6px 12px rgba(180,150,190,.12);
+  position:relative;
+}
+.pet-avatar .mini-cat{width:46px;height:46px;}
+.pet-meta{flex:1;min-width:0;}
+.pet-meta .nm{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;}
+.pet-meta .nm .edit{font-size:11px;color:var(--muted);cursor:pointer;}
+.pet-meta .sub{font-size:11px;color:var(--sub);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;}
+.tag{
+  padding:2px 8px;border-radius:8px;font-size:10.5px;font-weight:700;
+  background:rgba(245,143,161,.14);color:#C4566F;
+}
+html[data-theme="dark"] .tag{background:rgba(245,143,161,.2);color:#FFB6C4;}
+.tag.mint{background:rgba(143,211,196,.2);color:#3D8577;}
+.tag.lav{background:rgba(199,188,240,.24);color:#6D5EA8;}
+html[data-theme="dark"] .tag.mint{color:#9FE0D2;}
+html[data-theme="dark"] .tag.lav{color:#C0B4F2;}
+
+/* 属性条 */
+.stat-row{display:flex;align-items:center;gap:9px;padding:5px 0;}
+.stat-ico{width:20px;text-align:center;font-size:13px;flex:0 0 auto;}
+.stat-name{width:44px;font-size:11.5px;color:var(--sub);font-weight:700;flex:0 0 auto;}
+.bar{flex:1;height:8px;border-radius:99px;background:rgba(120,100,130,.12);overflow:hidden;position:relative;}
+.bar-fill{
+  height:100%;border-radius:99px;width:0%;
+  transition:width .85s cubic-bezier(.25,.8,.3,1),background .5s;
+  position:relative;overflow:hidden;
+}
+.bar-fill::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:translateX(-100%);animation:shine 3.4s infinite;
+}
+@keyframes shine{0%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
+.bar-fill.low{animation:lowpulse 1.4s infinite;}
+@keyframes lowpulse{0%,100%{opacity:1}50%{opacity:.55}}
+.stat-val{width:32px;text-align:right;font-size:10.5px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums;}
+
+/* 经验/亲密度 */
+.exp-wrap{margin-top:8px;}
+.exp-head{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);font-weight:700;margin-bottom:5px;}
+.exp-head b{color:var(--brand);}
+
+/* 操作按钮 */
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.act{
+  display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 8px;
+  border-radius:14px;background:rgba(255,255,255,.45);border:1px solid var(--line);
+  font-size:10.5px;font-weight:700;color:var(--sub);transition:.18s;
+}
+html[data-theme="dark"] .act{background:rgba(255,255,255,.05);}
+.act:hover{background:var(--card2);transform:translateY(-2px);color:var(--text);box-shadow:0 6px 16px rgba(150,120,140,.14);}
+.act:active{transform:scale(.95);}
+.act i{font-style:normal;font-size:19px;line-height:1;}
+
+/* ===================== 底部 Dock ===================== */
+.dock{
+  position:relative;z-index:20;height:88px;
+  display:flex;align-items:center;justify-content:center;gap:6px;padding:0 20px 12px;
+}
+.dock-inner{
+  display:flex;gap:4px;padding:8px;border-radius:22px;
+  background:var(--card);border:1px solid var(--line);
+  backdrop-filter:blur(20px);box-shadow:var(--shadow-lg);
+  max-width:100%;overflow-x:auto;
+}
+.dock-inner::-webkit-scrollbar{display:none;}
+.dock-btn{
+  display:flex;align-items:center;gap:7px;padding:11px 16px;border-radius:15px;
+  font-size:12.5px;font-weight:800;color:var(--sub);white-space:nowrap;transition:.16s;
+}
+.dock-btn i{font-style:normal;font-size:16px;}
+.dock-btn:hover{background:rgba(245,143,161,.12);color:var(--text);}
+.dock-btn:active{transform:scale(.95);}
+.dock-btn.active{background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;box-shadow:0 8px 16px rgba(245,143,161,.32);}
+.dock-btn .badge{
+  min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:9.5px;
+  background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;
+}
+
+/* ===================== 弹窗 ===================== */
+.mask{
+  position:fixed;inset:0;z-index:100;display:none;
+  background:rgba(50,40,60,.34);backdrop-filter:blur(5px);
+  align-items:center;justify-content:center;padding:20px;
+  animation:fadeIn .22s ease;
+}
+.mask.on{display:flex;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  width:min(640px,100%);max-height:min(86vh,860px);display:flex;flex-direction:column;
+  background:var(--card2);border:1px solid rgba(255,255,255,.5);border-radius:26px;
+  box-shadow:var(--shadow-lg);overflow:hidden;
+  animation:popIn .35s cubic-bezier(.2,1.25,.4,1);
+}
+html[data-theme="dark"] .modal{border-color:rgba(255,255,255,.12);}
+@keyframes popIn{from{transform:translateY(18px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.modal-head{
+  display:flex;align-items:center;gap:10px;padding:16px 18px 12px;
+  border-bottom:1px solid var(--line);flex:0 0 auto;
+}
+.modal-head h2{margin:0;font-size:16px;font-weight:800;flex:1;}
+.modal-head .sub{font-size:11.5px;color:var(--sub);font-weight:700;}
+.close-x{
+  width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+  background:rgba(120,100,130,.1);color:var(--sub);font-size:15px;transition:.16s;flex:0 0 auto;
+}
+.close-x:hover{background:rgba(245,143,161,.18);color:var(--brand);transform:rotate(90deg);}
+.modal-body{padding:16px 18px 18px;overflow-y:auto;flex:1;}
+.modal-foot{padding:12px 18px 16px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;flex:0 0 auto;}
+
+.btn{
+  padding:10px 20px;border-radius:13px;font-size:13px;font-weight:800;transition:.18s;
+  background:rgba(120,100,130,.1);color:var(--text);
+}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05);}
+.btn:active{transform:scale(.97);}
+.btn.primary{background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;box-shadow:0 8px 18px rgba(245,143,161,.3);}
+.btn.mint{background:linear-gradient(135deg,#A9E4D6,var(--mint));color:#256B5D;box-shadow:0 8px 18px rgba(143,211,196,.3);}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+
+/* 商店/道具网格 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;}
+.item{
+  position:relative;padding:12px 10px;border-radius:16px;text-align:center;
+  background:rgba(255,255,255,.5);border:1px solid var(--line);transition:.2s;
+}
+html[data-theme="dark"] .item{background:rgba(255,255,255,.05);}
+.item:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(150,120,140,.16);border-color:rgba(245,143,161,.4);}
+.item .emo{font-size:26px;line-height:1.2;}
+.item .nm{font-size:12px;font-weight:800;margin-top:4px;}
+.item .ds{font-size:10px;color:var(--sub);margin-top:2px;line-height:1.4;min-height:26px;}
+.item .price{
+  margin-top:7px;display:inline-flex;align-items:center;gap:3px;padding:4px 10px;border-radius:9px;
+  font-size:11px;font-weight:800;background:rgba(255,196,138,.2);color:#A2682B;
+}
+html[data-theme="dark"] .item .price{color:#FFCF9A;}
+.item .owned{position:absolute;top:8px;right:8px;font-size:9.5px;font-weight:800;color:var(--mint);}
+.item.disabled{opacity:.5;}
+.item.equipped{border-color:var(--brand);box-shadow:0 0 0 2px rgba(245,143,161,.24);}
+
+/* 标签页 */
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;}
+.tabs::-webkit-scrollbar{display:none;}
+.tabs button{
+  padding:7px 15px;border-radius:11px;font-size:12px;font-weight:800;color:var(--sub);
+  background:rgba(120,100,130,.08);white-space:nowrap;transition:.16s;
+}
+.tabs button.on{background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;box-shadow:0 6px 14px rgba(245,143,161,.28);}
+
+/* 任务 */
+.task{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.45);margin-bottom:8px;border:1px solid var(--line);}
+html[data-theme="dark"] .task{background:rgba(255,255,255,.05);}
+.task .tk{font-size:19px;}
+.task .tn{flex:1;}
+.task .tn b{font-size:12.5px;display:block;}
+.task .tn span{font-size:10.5px;color:var(--sub);}
+.task .tbar{width:60px;height:6px;border-radius:9px;background:rgba(120,100,130,.14);overflow:hidden;}
+.task .tbar i{display:block;height:100%;width:0;background:var(--mint);border-radius:9px;transition:width .5s;}
+.task .tbtn{padding:6px 13px;border-radius:10px;font-size:11px;font-weight:800;background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;}
+.task .tbtn.done{background:rgba(143,211,196,.2);color:#3D8577;pointer-events:none;}
+.task .tbtn.claimed{background:rgba(120,100,130,.12);color:var(--muted);pointer-events:none;}
+
+/* 签到 */
+.sign-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;}
+.sign-cell{
+  aspect-ratio:1/1.24;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:rgba(255,255,255,.5);border:1px solid var(--line);font-size:10px;font-weight:700;color:var(--sub);
+  transition:.2s;position:relative;
+}
+html[data-theme="dark"] .sign-cell{background:rgba(255,255,255,.05);}
+.sign-cell .d{font-size:9px;opacity:.7;}
+.sign-cell .r{font-size:17px;}
+.sign-cell.today{border-color:var(--brand);box-shadow:0 0 0 2px rgba(245,143,161,.22);background:rgba(245,143,161,.1);}
+.sign-cell.got{background:rgba(143,211,196,.16);color:#3D8577;border-color:rgba(143,211,196,.4);}
+.sign-cell.got .r::after{content:" ✓";font-size:10px;}
+
+/* 成就/图鉴 */
+.ach{display:flex;gap:10px;align-items:center;padding:10px 11px;border-radius:14px;background:rgba(255,255,255,.42);margin-bottom:8px;border:1px solid var(--line);}
+.ach .aico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:linear-gradient(135deg,rgba(255,196,138,.28),rgba(245,143,161,.22));}
+.ach .ab{flex:1;}
+.ach .ab b{font-size:12.5px;}
+.ach .ab p{margin:2px 0 0;font-size:10.5px;color:var(--sub);line-height:1.45;}
+.ach.un{background:rgba(120,100,130,.07);opacity:.65;}
+.ach.un .aico{filter:grayscale(1);opacity:.6;}
+
+/* 设置项 */
+.set-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);}
+.set-row:last-child{border-bottom:none;}
+.set-row .lb{flex:1;}
+.set-row .lb b{font-size:12.5px;display:block;}
+.set-row .lb span{font-size:10.5px;color:var(--sub);}
+input[type="range"]{
+  -webkit-appearance:none;width:118px;height:5px;border-radius:9px;background:rgba(120,100,130,.18);outline:none;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:linear-gradient(135deg,var(--brand2),var(--brand));cursor:pointer;
+  box-shadow:0 3px 8px rgba(245,143,161,.4);
+}
+.switch{
+  width:44px;height:25px;border-radius:99px;background:rgba(120,100,130,.2);position:relative;transition:.22s;flex:0 0 auto;
+}
+.switch i{
+  position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.16);transition:.22s cubic-bezier(.3,1.4,.5,1);
+}
+.switch.on{background:linear-gradient(135deg,var(--brand2),var(--brand));}
+.switch.on i{left:22px;}
+.seg{display:flex;gap:4px;background:rgba(120,100,130,.1);padding:3px;border-radius:11px;}
+.seg button{padding:6px 11px;border-radius:9px;font-size:11px;font-weight:800;color:var(--sub);transition:.16s;}
+.seg button.on{background:#fff;color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.08);}
+html[data-theme="dark"] .seg button.on{background:rgba(255,255,255,.14);}
+
+/* 吐司 */
+.toast-wrap{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;}
+.toast{
+  padding:9px 18px;border-radius:99px;font-size:12.5px;font-weight:700;
+  background:rgba(58,51,64,.9);color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.22);
+  animation:toastIn .35s cubic-bezier(.2,1.3,.4,1),toastOut .3s ease 1.9s forwards;
+  white-space:nowrap;
+}
+@keyframes toastIn{from{transform:translateY(12px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+@keyframes toastOut{to{transform:translateY(-10px);opacity:0}}
+.toast.gold{background:linear-gradient(135deg,#FFC97E,#F58FA1);color:#fff;}
+
+/* 小游戏容器 */
+.game-wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;}
+.game-hud{display:flex;gap:14px;font-size:12px;font-weight:800;color:var(--sub);align-items:center;}
+.game-hud .k{color:var(--brand);font-size:15px;}
+.game-board{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(170deg,#FFF6EC,#F3E9FF);border:1px solid var(--line);}
+html[data-theme="dark"] .game-board{background:linear-gradient(170deg,#241E2C,#1D1A26);}
+canvas#gameCanvas{display:block;touch-action:none;cursor:crosshair;}
+.game-msg{font-size:12.5px;color:var(--sub);text-align:center;line-height:1.6;min-height:20px;}
+
+/* 记忆翻牌 */
+.mem-grid{display:grid;gap:8px;justify-content:center;}
+.mem-card{
+  width:64px;height:64px;border-radius:14px;display:grid;place-items:center;font-size:24px;
+  background:linear-gradient(140deg,#FFE6D3,#F3DCFF);cursor:pointer;transition:transform .2s,background .2s;
+  box-shadow:0 4px 12px rgba(150,120,150,.14);user-select:none;
+}
+.mem-card.flip{background:rgba(255,255,255,.9);}
+html[data-theme="dark"] .mem-card.flip{background:rgba(255,255,255,.12);}
+.mem-card.matched{background:linear-gradient(140deg,#C9F0E2,#A9E4D6);opacity:.75;pointer-events:none;}
+.mem-card:hover{transform:translateY(-2px) scale(1.03);}
+
+/* 右键菜单 */
+.ctx{
+  position:fixed;z-index:150;display:none;flex-direction:column;gap:2px;padding:7px;border-radius:15px;
+  background:var(--card2);border:1px solid var(--line);box-shadow:var(--shadow-lg);min-width:150px;
+  animation:popIn .2s ease;
+}
+.ctx.on{display:flex;}
+.ctx button{
+  display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:9px;font-size:12px;font-weight:700;
+  text-align:left;transition:.14s;
+}
+.ctx button:hover{background:rgba(245,143,161,.14);}
+.ctx .sep{height:1px;background:var(--line);margin:3px 0;}
+
+/* 欢迎页 */
+.welcome-art{text-align:center;padding:6px 0 14px;}
+.welcome-art .big{font-size:44px;}
+.welcome-art h3{margin:8px 0 4px;font-size:19px;font-weight:800;}
+.welcome-art p{margin:0;font-size:12px;color:var(--sub);}
+.field{margin-top:12px;}
+.field label{font-size:11.5px;font-weight:800;color:var(--sub);display:block;margin-bottom:7px;}
+.field input{
+  width:100%;padding:12px 14px;border-radius:13px;border:1px solid var(--line);
+  background:rgba(255,255,255,.6);font-size:14px;font-weight:700;color:var(--text);outline:none;
+}
+html[data-theme="dark"] .field input{background:rgba(255,255,255,.07);}
+.field input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(245,143,161,.16);}
+.persona-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.persona{
+  padding:10px 6px;border-radius:13px;text-align:center;font-size:11.5px;font-weight:800;
+  background:rgba(255,255,255,.5);border:1px solid var(--line);transition:.16s;color:var(--sub);
+}
+html[data-theme="dark"] .persona{background:rgba(255,255,255,.06);}
+.persona .e{font-size:19px;display:block;margin-bottom:3px;}
+.persona.on{border-color:var(--brand);color:var(--text);background:rgba(245,143,161,.12);box-shadow:0 0 0 2px rgba(245,143,161,.14);}
+
+/* 桌宠模式 */
+body.desktop-mode .topbar,
+body.desktop-mode .side,
+body.desktop-mode .dock,
+body.desktop-mode .stage-bar,
+body.desktop-mode .glass-hint{display:none !important;}
+body.desktop-mode .main{display:block;height:100vh;padding:0;background:transparent;}
+body.desktop-mode .stagewrap{height:100vh;}
+body.desktop-mode .stage{
+  position:fixed;inset:0;background:transparent !important;box-shadow:none;border-radius:0;
+}
+body.desktop-mode .scene,body.desktop-mode .stage-vignette{display:none;}
+body.desktop-mode .ambient{display:none;}
+body.desktop-mode .cat-host{z-index:9999;}
+body.desktop-mode .desk-tip{
+  position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10;
+  display:flex;gap:6px;padding:7px 8px;border-radius:14px;background:rgba(255,255,255,.7);
+  backdrop-filter:blur(14px);box-shadow:var(--shadow);font-size:11px;font-weight:700;color:#6C6270;
+}
+html[data-theme="dark"] .desk-tip{background:rgba(45,38,55,.78);color:#DCD3E4;}
+
+/* 小工具 */
+.hidden{display:none !important;}
+.flex{display:flex;}
+.gap6{gap:6px;}
+.mt8{margin-top:8px;}
+.mt12{margin-top:12px;}
+.center{text-align:center;}
+.muted{color:var(--sub);}
+.small{font-size:11px;}
+
+/* 响应式 */
+@media (max-width:1024px){
+  .main{grid-template-columns:1fr;grid-template-rows:1fr auto;height:auto;overflow-y:auto;padding-bottom:8px;}
+  .stagewrap{min-height:56vh;}
+  .side{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible;}
+  .side .card.wide{grid-column:1/-1;}
+  body{overflow:auto;}
+}
+@media (max-width:720px){
+  .topbar{height:auto;padding:10px 14px;flex-wrap:wrap;gap:8px;}
+  .brand h1{font-size:15px;}
+  .brand small{display:none;}
+  .main{padding:0 12px 8px;gap:12px;}
+  .stage{border-radius:22px;min-height:46vh;}
+  .side{grid-template-columns:1fr;}
+  .dock{height:74px;padding:0 8px 10px;}
+  .dock-inner{padding:6px;border-radius:18px;}
+  .dock-btn{padding:9px 11px;font-size:11.5px;}
+  .dock-btn i{font-size:15px;}
+  .stage-bar{gap:6px;}
+  .chip{padding:7px 10px;font-size:11px;}
+  .modal{border-radius:20px;max-height:90vh;}
+  .mem-card{width:52px;height:52px;font-size:19px;}
+  .toast-wrap{bottom:88px;}
+}
+@media (max-width:420px){
+  .stat-name{width:38px;}
+  .actions{grid-template-columns:repeat(4,1fr);}
+  .sign-grid{gap:5px;}
+}
+
+/* ---- 专注陪伴徽标 ---- */
+.focus-pill{
+  position:absolute;right:14px;top:14px;z-index:8;display:inline-flex;align-items:center;gap:8px;
+  padding:7px 14px;border-radius:99px;font-size:12px;font-weight:700;color:var(--ink2);
+  background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.85);box-shadow:0 6px 18px rgba(60,50,40,.10);
+}
+html[data-theme="dark"] .focus-pill{background:rgba(44,42,50,.75);border-color:rgba(255,255,255,.14);color:#EDE7E2;}
+.fp-dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#FFB27A,#F58FA1);animation:fpPulse 1.8s ease-in-out infinite;}
+@keyframes fpPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.5);opacity:1}}
+.focus-pill.hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="#fff"><path d="M5 9.4c0-1.7 1-3 2.3-3 1 0 1.9.8 2.2 1.8h5c.3-1 1.2-1.8 2.2-1.8 1.3 0 2.3 1.3 2.3 3 0 1.2-.5 2.2-1.3 2.9.3.5.5 1.1.5 1.7 0 2.3-1.6 3.7-3.4 3.7-1 0-2-.4-2.7-1.2-1 .8-2.3 1.2-3.7 1.2s-2.7-.4-3.7-1.2c-.7.8-1.7 1.2-2.7 1.2-1.8 0-3.4-1.4-3.4-3.7 0-.6.2-1.2.5-1.7-.8-.7-1.3-1.7-1.3-2.9z"/></svg>
+      </div>
+      <div>
+        <h1>猫咪小屋</h1>
+        <small>Cat Pet House</small>
+      </div>
+    </div>
+    <div class="tb-spacer"></div>
+    <div class="pill">
+      <span id="tbName">豆豆</span>
+      <span class="lv" id="tbLevel">Lv.1</span>
+      <span class="tag" id="tbPersona">活泼</span>
+    </div>
+    <div class="coin-chip" id="tbCoins">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#7A4E22" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M9 12h6M12 9v6"/></svg>
+      <span id="coinNum">0</span>
+    </div>
+    <button class="icon-btn" id="btnTheme" title="切换主题">🌙</button>
+    <button class="icon-btn" id="btnSettings" title="设置">⚙️</button>
+    <button class="icon-btn" id="btnDesktop" title="桌宠模式">🖥️</button>
+  </header>
+
+  <main class="main">
+
+    <section class="stagewrap">
+      <div class="stage" id="stage">
+        <div class="focus-pill hidden" id="focusPill"><span class="fp-dot"></span>专注陪伴 · <b id="focusLeft">00:00</b></div>
+        <div class="scene" id="scene"></div>
+        <div class="ambient"><canvas id="fx"></canvas></div>
+        <div class="stage-vignette"></div>
+        <div class="glass-hint" id="glassHint">👆 点击 · 拖动 · 抚摸 都有反应</div>
+
+        <div class="cat-host" id="catHost">
+          <div class="cat-shadow" id="catShadow"></div>
+          <svg class="cat-svg" id="catSvg" viewBox="0 0 420 430" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="furG" x1="0" y1="0" x2="0.2" y2="1">
+                <stop offset="0%" stop-color="#A8AAB2"/>
+                <stop offset="48%" stop-color="#95979F"/>
+                <stop offset="100%" stop-color="#7B7D87"/>
+              </linearGradient>
+              <linearGradient id="furHeadG" x1="0.1" y1="0" x2="0.9" y2="1">
+                <stop offset="0%" stop-color="#ADAFB7"/>
+                <stop offset="46%" stop-color="#9A9CA4"/>
+                <stop offset="100%" stop-color="#83858E"/>
+              </linearGradient>
+              <linearGradient id="bellyG" x1="0" y1="0" x2="0.3" y2="1">
+                <stop offset="0%" stop-color="#C2C4CA"/>
+                <stop offset="100%" stop-color="#A2A4AC"/>
+              </linearGradient>
+              <linearGradient id="pawG" x1="0" y1="0" x2="0.2" y2="1">
+                <stop offset="0%" stop-color="#B4B6BE"/>
+                <stop offset="100%" stop-color="#96989F"/>
+              </linearGradient>
+              <linearGradient id="earIn" x1="0" y1="0" x2="0.4" y2="1">
+                <stop offset="0%" stop-color="#C9AEB2"/>
+                <stop offset="100%" stop-color="#A6868C"/>
+              </linearGradient>
+              <radialGradient id="irisG" cx="0.4" cy="0.35" r="0.8">
+                <stop offset="0%" stop-color="#FFE39B"/>
+                <stop offset="45%" stop-color="#FBBE3C"/>
+                <stop offset="100%" stop-color="#E09216"/>
+              </radialGradient>
+              <linearGradient id="noseG" x1="0" y1="0" x2="0.3" y2="1">
+                <stop offset="0%" stop-color="#8C7E88"/>
+                <stop offset="100%" stop-color="#6B5F69"/>
+              </linearGradient>
+              <radialGradient id="glowG" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0%" stop-color="rgba(255,255,255,.22)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+              </radialGradient>
+            </defs>
+
+            <!-- ========== 坐姿（默认） ========== -->
+            <g id="poseSit">
+              <g id="tailG" transform-origin="300px 352px">
+                <path d="M300,352 C356,358 404,340 402,292 C400,264 372,256 358,274 C345,291 356,310 334,326 C320,336 306,342 296,342 Z" fill="url(#furG)"/>
+                <path d="M394,290 C394,274 382,266 372,272" stroke="#82848E" stroke-width="3" fill="none" opacity=".45"/>
+                <path d="M368,272 C380,266 392,272 394,288" stroke="#B9BBC3" stroke-width="2" fill="none" opacity=".5"/>
+              </g>
+              <g id="bodyG" transform-origin="210px 394px">
+                <path d="M92,304 C88,232 120,176 172,162 C196,155 224,155 248,162 C300,176 332,232 328,304 C326,358 290,396 210,396 C130,396 94,358 92,304 Z" fill="url(#furG)"/>
+                <ellipse cx="210" cy="368" rx="106" ry="20" fill="#6E707A" opacity=".10"/>
+                <ellipse cx="98" cy="388" rx="26" ry="14" fill="url(#pawG)"/>
+                <ellipse cx="322" cy="388" rx="26" ry="14" fill="url(#pawG)"/>
+                <ellipse cx="210" cy="338" rx="46" ry="42" fill="url(#bellyG)" opacity=".92"/>
+                <ellipse cx="210" cy="274" rx="38" ry="24" fill="url(#bellyG)" opacity=".28"/>
+                <path d="M210,306 v52" stroke="#7E808A" stroke-width="2" opacity=".18" fill="none"/>
+                <path d="M96,300 q-4,34 10,58" stroke="#787A84" stroke-width="2.4" opacity=".22" fill="none"/>
+                <path d="M324,300 q4,34 -10,58" stroke="#787A84" stroke-width="2.4" opacity=".22" fill="none"/>
+                <g id="pawL" transform-origin="162px 390px">
+                  <path d="M130,306 C127,340 130,370 137,384 C146,396 178,396 184,384 C191,370 194,340 193,306 C193,294 130,294 130,306 Z" fill="url(#furG)"/>
+                  <path d="M133,312 C132,344 136,372 142,384" stroke="#7C7E88" stroke-width="2" opacity=".25" fill="none"/>
+                  <ellipse cx="162" cy="390" rx="30" ry="14" fill="url(#pawG)"/>
+                  <ellipse cx="149" cy="394" rx="6.5" ry="4.6" fill="#8A8C94" opacity=".5"/>
+                  <ellipse cx="162" cy="397" rx="6.5" ry="4.6" fill="#8A8C94" opacity=".5"/>
+                  <ellipse cx="175" cy="394" rx="6.5" ry="4.6" fill="#8A8C94" opacity=".5"/>
+                </g>
+                <g id="pawR" transform-origin="258px 390px">
+                  <path d="M227,306 C226,340 229,370 236,384 C245,396 277,396 283,384 C290,370 293,340 292,306 C292,294 227,294 227,306 Z" fill="url(#furG)"/>
+                  <path d="M290,312 C291,344 287,372 281,384" stroke="#7C7E88" stroke-width="2" opacity=".25" fill="none"/>
+                  <ellipse cx="258" cy="390" rx="30" ry="14" fill="url(#pawG)"/>
+                  <ellipse cx="245" cy="394" rx="6.5" ry="4.6" fill="#8A8C94" opacity=".5"/>
+                  <ellipse cx="258" cy="397" rx="6.5" ry="4.6" fill="#8A8C94" opacity=".5"/>
+                  <ellipse cx="271" cy="394" rx="6.5" ry="4.6" fill="#8A8C94" opacity=".5"/>
+                </g>
+              </g>
+              <g id="headG" transform-origin="210px 250px">
+                <ellipse cx="210" cy="176" rx="120" ry="97" fill="url(#furHeadG)"/>
+                <ellipse cx="210" cy="248" rx="62" ry="20" fill="#75777F" opacity=".2"/>
+                <ellipse cx="210" cy="216" rx="52" ry="34" fill="url(#bellyG)" opacity=".3"/>
+                <ellipse cx="210" cy="132" rx="88" ry="54" fill="url(#glowG)"/>
+                <g id="earL" transform-origin="132px 112px">
+                  <path d="M104,118 C94,76 98,48 107,39 C114,31 126,33 139,46 L176,96 Z" fill="url(#furG)"/>
+                  <path d="M120,106 C113,77 117,58 124,52 C130,47 138,50 146,60 L167,90 Z" fill="url(#earIn)"/>
+                  <path d="M116,96 q4,-22 12,-32" stroke="#B8BAC2" stroke-width="1.6" fill="none" opacity=".55"/>
+                </g>
+                <g id="earR" transform-origin="288px 112px">
+                  <path d="M316,118 C326,76 322,48 313,39 C306,31 294,33 281,46 L244,96 Z" fill="url(#furG)"/>
+                  <path d="M300,106 C307,77 303,58 296,52 C290,47 282,50 274,60 L253,90 Z" fill="url(#earIn)"/>
+                  <path d="M304,96 q-4,-22 -12,-32" stroke="#B8BAC2" stroke-width="1.6" fill="none" opacity=".55"/>
+                </g>
+                <g id="eyeL">
+                  <circle cx="167" cy="170" r="28" fill="url(#irisG)"/>
+                  <circle cx="167" cy="170" r="28" fill="none" stroke="#C98A16" stroke-width="2.5" opacity=".5"/>
+                  <g id="pupilL">
+                    <ellipse cx="167" cy="170" rx="8" ry="13.5" fill="#241F27"/>
+                    <circle cx="159" cy="160" r="7" fill="#fff" opacity=".9"/>
+                    <circle cx="176" cy="182" r="3.2" fill="#fff" opacity=".5"/>
+                  </g>
+                  <path d="M140,150 q27,-12 54,2" stroke="#6E7079" stroke-width="3.2" fill="none" opacity=".55" stroke-linecap="round"/>
+                  <ellipse class="lid" cx="167" cy="170" rx="29" ry="29" fill="url(#furHeadG)"/>
+                </g>
+                <g id="eyeR">
+                  <circle cx="253" cy="170" r="28" fill="url(#irisG)"/>
+                  <circle cx="253" cy="170" r="28" fill="none" stroke="#C98A16" stroke-width="2.5" opacity=".5"/>
+                  <g id="pupilR">
+                    <ellipse cx="253" cy="170" rx="8" ry="13.5" fill="#241F27"/>
+                    <circle cx="245" cy="160" r="7" fill="#fff" opacity=".9"/>
+                    <circle cx="262" cy="182" r="3.2" fill="#fff" opacity=".5"/>
+                  </g>
+                  <path d="M226,150 q27,-12 54,2" stroke="#6E7079" stroke-width="3.2" fill="none" opacity=".55" stroke-linecap="round"/>
+                  <ellipse class="lid" cx="253" cy="170" rx="29" ry="29" fill="url(#furHeadG)"/>
+                </g>
+                <g id="happyEyes" opacity="0">
+                  <path d="M144,172 Q167,149 190,172" stroke="#3B3442" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+                  <path d="M230,172 Q253,149 276,172" stroke="#3B3442" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+                </g>
+                <ellipse cx="191" cy="218" rx="25" ry="18" fill="url(#bellyG)" opacity=".6"/>
+                <ellipse cx="229" cy="218" rx="25" ry="18" fill="url(#bellyG)" opacity=".6"/>
+                <path d="M201,210 Q210,204 219,210 Q210,225 201,210 Z" fill="url(#noseG)"/>
+                <path d="M210,222 v8" stroke="#6D616B" stroke-width="3" stroke-linecap="round"/>
+                <path d="M210,230 q-9,7 -17,1" stroke="#6D616B" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                <path d="M210,230 q9,7 17,1" stroke="#6D616B" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                <g opacity=".8" stroke="#E6E8EE" stroke-width="2" stroke-linecap="round">
+                  <path d="M184,214 q-30,-6 -48,-14"/>
+                  <path d="M184,220 q-32,3 -52,-1"/>
+                  <path d="M236,214 q30,-6 48,-14"/>
+                  <path d="M236,220 q32,3 52,-1"/>
+                </g>
+                <path d="M118,238 q-8,38 4,62" stroke="#7E8089" stroke-width="2" opacity=".2" fill="none"/>
+                <path d="M302,238 q8,38 -4,62" stroke="#7E8089" stroke-width="2" opacity=".2" fill="none"/>
+              </g>
+              <g id="accLayer"></g>
+            </g>
+
+            <!-- ========== 翻肚皮 ========== -->
+            <g id="poseBelly" opacity="0">
+              <ellipse cx="210" cy="312" rx="146" ry="94" fill="url(#furG)"/>
+              <ellipse cx="210" cy="304" rx="104" ry="66" fill="url(#bellyG)"/>
+              <ellipse cx="210" cy="286" rx="120" ry="70" fill="url(#glowG)"/>
+              <path d="M338,300 C384,306 396,344 372,368 C356,384 330,372 330,352" fill="url(#furG)"/>
+              <g>
+                <rect x="108" y="212" width="46" height="62" rx="23" fill="url(#pawG)" transform="rotate(-18 131 243)"/>
+                <ellipse cx="131" cy="228" rx="6" ry="5" fill="#8E9098" opacity=".7"/>
+                <ellipse cx="145" cy="234" rx="6" ry="5" fill="#8E9098" opacity=".7"/>
+                <ellipse cx="120" cy="240" rx="6" ry="5" fill="#8E9098" opacity=".7"/>
+                <rect x="266" y="212" width="46" height="62" rx="23" fill="url(#pawG)" transform="rotate(18 289 243)"/>
+                <ellipse cx="266" cy="234" rx="6" ry="5" fill="#8E9098" opacity=".7"/>
+                <ellipse cx="281" cy="228" rx="6" ry="5" fill="#8E9098" opacity=".7"/>
+                <ellipse cx="292" cy="240" rx="6" ry="5" fill="#8E9098" opacity=".7"/>
+                <rect x="158" y="196" width="44" height="54" rx="22" fill="url(#pawG)" transform="rotate(-10 180 223)"/>
+                <rect x="212" y="196" width="44" height="54" rx="22" fill="url(#pawG)" transform="rotate(10 234 223)"/>
+              </g>
+              <g transform="rotate(-11 210 148)">
+                <circle cx="210" cy="146" r="88" fill="url(#furHeadG)"/>
+                <g id="bellyEarL"><path d="M140,110 L138,68 C139,56 152,58 163,72 L180,92 Z" fill="url(#furG)"/><path d="M150,106 L150,78 C151,70 158,72 165,80 L176,92 Z" fill="url(#earIn)"/></g>
+                <g id="bellyEarR"><path d="M280,110 L282,68 C281,56 268,58 257,72 L240,92 Z" fill="url(#furG)"/><path d="M270,106 L270,78 C269,70 262,72 255,80 L244,92 Z" fill="url(#earIn)"/></g>
+                <path d="M164,150 Q184,128 204,150" stroke="#3B3442" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+                <path d="M216,150 Q236,128 256,150" stroke="#3B3442" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+                <path d="M200,180 Q210,175 220,180 Q210,190 200,180 Z" fill="url(#noseG)"/>
+                <path d="M210,190 v7 M210,197 q-8,7 -15,2 M210,197 q8,7 15,2" stroke="#6D616B" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                <path d="M198,199 q12,17 24,0 q-12,7 -24,0" fill="#E98FA0" opacity=".85"/>
+              </g>
+            </g>
+
+            <!-- ========== 睡觉 ========== -->
+            <g id="poseSleep" opacity="0">
+              <path d="M96,332 C92,254 148,206 214,206 C284,206 330,250 328,318 C326,376 280,400 210,400 C144,400 100,382 96,332 Z" fill="url(#furG)"/>
+              <ellipse cx="212" cy="322" rx="96" ry="56" fill="url(#bellyG)" opacity=".5"/>
+              <path d="M92,336 C50,330 44,286 74,272 C92,264 110,276 110,294 C110,306 100,314 92,336 Z" fill="url(#furG)"/>
+              <g transform="rotate(8 150 316)">
+                <circle cx="150" cy="316" r="74" fill="url(#furHeadG)"/>
+                <g id="sleepEarL"><path d="M96,278 L90,238 C90,226 104,228 114,242 L128,262 Z" fill="url(#furG)"/></g>
+                <g id="sleepEarR"><path d="M204,278 L210,238 C210,226 196,228 186,242 L172,262 Z" fill="url(#furG)"/></g>
+                <path d="M112,318 Q130,304 148,318" stroke="#3B3442" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M156,318 Q174,304 192,318" stroke="#3B3442" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M142,340 Q152,335 162,340 Q152,350 142,340 Z" fill="url(#noseG)"/>
+                <path d="M152,350 v6 M152,356 q-7,6 -13,1 M152,356 q7,6 13,1" stroke="#6D616B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                <g opacity=".7" stroke="#DDDFE5" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M130,338 q-16,4 -26,10"/><path d="M174,338 q16,4 26,10"/>
+                </g>
+              </g>
+              <path d="M318,340 C360,336 372,306 348,296" fill="url(#furG)"/>
+              <g opacity=".9" fill="#B4B6C0">
+                <text x="330" y="250" font-size="26" font-weight="700" opacity=".55">z</text>
+                <text x="352" y="222" font-size="19" font-weight="700" opacity=".42">z</text>
+                <text x="368" y="200" font-size="14" font-weight="700" opacity=".3">z</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="bubble" id="bubble"></div>
+      </div>
+
+      <div class="stage-bar">
+        <button class="chip primary" data-quick="pet"><span class="k">🤍</span>摸摸</button>
+        <button class="chip" data-quick="feed"><span class="k">🍚</span>喂食</button>
+        <button class="chip" data-quick="water"><span class="k">💧</span>喝水</button>
+        <button class="chip" data-quick="brush"><span class="k">🪮</span>梳毛</button>
+        <button class="chip" data-quick="bath"><span class="k">🛁</span>洗澡</button>
+        <button class="chip" data-quick="clean"><span class="k">🧹</span>猫砂</button>
+        <button class="chip" data-quick="sleep"><span class="k">🌙</span>哄睡</button>
+        <button class="chip ghost" data-open="focus"><span class="k">📚</span>专注陪伴</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="card pet-card">
+        <div class="pet-avatar">
+          <svg class="mini-cat" viewBox="0 0 100 100">
+            <circle cx="50" cy="56" r="30" fill="#9A9CA4"/>
+            <path d="M24,34 L26,12 C27,7 33,8 40,16 L46,26 Z" fill="#9A9CA4"/>
+            <path d="M76,34 L74,12 C73,7 67,8 60,16 L54,26 Z" fill="#9A9CA4"/>
+            <circle cx="40" cy="54" r="7.5" fill="#FBBE3C"/><circle cx="40" cy="54" r="2.6" fill="#25222A"/>
+            <circle cx="60" cy="54" r="7.5" fill="#FBBE3C"/><circle cx="60" cy="54" r="2.6" fill="#25222A"/>
+            <path d="M47,66 Q50,63 53,66 Q50,71 47,66 Z" fill="#6B5F69"/>
+          </svg>
+        </div>
+        <div class="pet-meta">
+          <div class="nm"><span id="petName">豆豆</span><span class="edit" id="btnRename">✎</span></div>
+          <div class="sub">
+            <span class="tag" id="petPersona">活泼</span>
+            <span class="tag mint" id="petMoodTag">开心</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card wide">
+        <div class="card-title"><h3>状态</h3><span class="mini" id="statHint">一切都好</span></div>
+        <div id="statList"></div>
+        <div class="exp-wrap">
+          <div class="exp-head"><span>成长等级 <b id="lvTxt">Lv.1</b></span><span id="expTxt">0 / 100</span></div>
+          <div class="bar"><div class="bar-fill" id="expBar" style="background:linear-gradient(90deg,#FFD79A,#F58FA1)"></div></div>
+          <div class="exp-head" style="margin-top:9px"><span>亲密度 <b id="bondTxt">20</b></span><span id="bondStage">初见</span></div>
+          <div class="bar"><div class="bar-fill" id="bondBar" style="background:linear-gradient(90deg,#FFE0A6,#F6C86B)"></div></div>
+        </div>
+      </div>
+
+      <div class="card wide">
+        <div class="card-title"><h3>互动</h3><span class="mini">点一下试试</span></div>
+        <div class="actions">
+          <button class="act" data-open="toys"><i>🎣</i>道具</button>
+          <button class="act" data-open="food"><i>🍱</i>喂食</button>
+          <button class="act" data-open="care"><i>🧼</i>护理</button>
+          <button class="act" data-open="games"><i>🎮</i>小游戏</button>
+          <button class="act" data-open="shop"><i>🛍️</i>商店</button>
+          <button class="act" data-open="tasks"><i>📋</i>任务</button>
+          <button class="act" data-open="album"><i>📖</i>图鉴</button>
+          <button class="act" data-open="rooms"><i>🏠</i>场景</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <nav class="dock">
+    <div class="dock-inner">
+      <button class="dock-btn" data-open="food" id="dockFood"><i>🍱</i><span>喂食</span></button>
+      <button class="dock-btn" data-open="toys"><i>🎣</i><span>道具</span></button>
+      <button class="dock-btn" data-open="rooms"><i>🏠</i><span>场景</span></button>
+      <button class="dock-btn" data-open="games"><i>🎮</i><span>小游戏</span></button>
+      <button class="dock-btn" data-open="shop"><i>🛍️</i><span>商店</span></button>
+      <button class="dock-btn" data-open="tasks"><i>📋</i><span>任务</span><span class="badge hidden" id="taskBadge">0</span></button>
+      <button class="dock-btn" data-open="album"><i>📖</i><span>图鉴</span></button>
+      <button class="dock-btn" data-open="settings"><i>⚙️</i><span>设置</span></button>
+    </div>
+  </nav>
+
+  <div class="desk-tip hidden" id="deskTip">
+    <button class="chip" id="deskScaleDown">－</button>
+    <button class="chip" id="deskScaleUp">＋</button>
+    <button class="chip" id="deskQuiet">🔇 安静</button>
+    <button class="chip" id="deskExit">↩ 退出桌宠</button>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <div class="ctx" id="ctxMenu">
+    <button data-ctx="pet">🤍 摸摸头</button>
+    <button data-ctx="feed">🍚 喂食</button>
+    <button data-ctx="play">🎣 逗猫棒</button>
+    <button data-ctx="sleep">🌙 哄睡</button>
+    <div class="sep"></div>
+    <button data-ctx="desktop">🖥️ 切换桌宠模式</button>
+    <button data-ctx="settings">⚙️ 设置</button>
+  </div>
+
+  <div class="mask" id="mask">
+    <div class="modal" id="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">标题</h2>
+        <div class="sub" id="modalSub"></div>
+        <button class="close-x" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot hidden" id="modalFoot"></div>
+    </div>
+  </div>
+
+</div>
+<style>
+/* ===== 猫咪骨骼动画 ===== */
+.pose-layer{transition:opacity .45s ease;}
+#catSvg [id^="pose"]{transition:opacity .45s ease;}
+#bodyG{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3.6s ease-in-out infinite;}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.022,.986)}}
+#headG{transform-box:fill-box;transform-origin:50% 88%;}
+#tailG{transform-box:fill-box;transform-origin:4% 88%;animation:tailSway 4.6s ease-in-out infinite;}
+@keyframes tailSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(7deg)}}
+#earL,#earR,#bellyEarL,#bellyEarR{transform-box:fill-box;transform-origin:50% 95%;}
+.lid{transform-box:fill-box;transform-origin:50% 4%;transform:scaleY(0);}
+.cat-host.blink .lid{animation:blinkA .3s ease;}
+@keyframes blinkA{0%,100%{transform:scaleY(0)}42%,58%{transform:scaleY(1)}}
+.cat-host.twitch #earL{animation:earA .5s ease;}
+.cat-host.twitch #earR{animation:earB .5s ease;}
+@keyframes earA{0%,100%{transform:rotate(0)}40%{transform:rotate(-13deg)}}
+@keyframes earB{0%,100%{transform:rotate(0)}40%{transform:rotate(11deg)}}
+.cat-host.stretch #bodyG{animation:stretchA 1.5s ease;}
+@keyframes stretchA{0%,100%{transform:scale(1,1)}35%{transform:scale(1.12,.86)}70%{transform:scale(.96,1.06)}}
+.cat-host.stretch #headG{animation:stretchH 1.5s ease;}
+@keyframes stretchH{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-8px) rotate(-6deg)}}
+.cat-host.yawn .headG-wrap{}
+.cat-host.lick #headG{animation:lickA .7s ease 2;}
+@keyframes lickA{0%,100%{transform:rotate(0)}30%{transform:rotate(9deg) translateY(3px)}}
+.cat-host.shake #headG{animation:shakeA .6s ease;}
+@keyframes shakeA{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.cat-host.walking .cat-svg{animation:walkBob .62s ease-in-out infinite;}
+@keyframes walkBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.cat-host.dangling .cat-svg{animation:dangle 1.1s ease-in-out infinite;}
+@keyframes dangle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.cat-host.purring #tailG{animation:tailFast .9s ease-in-out infinite;}
+@keyframes tailFast{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(10deg)}}
+.cat-host.pounce .cat-svg{animation:pounceA .7s cubic-bezier(.3,.7,.3,1);}
+@keyframes pounceA{0%{transform:scale(1,1)}30%{transform:scale(1.12,.84) translateY(4px)}65%{transform:scale(.94,1.08) translateY(-40px)}100%{transform:none}}
+.cat-host .cat-svg{transition:filter .3s;}
+.cat-host.happy #happyEyes{opacity:1;transition:opacity .25s;}
+.cat-host.happy .lid{transform:scaleY(1) !important;}
+#happyEyes{transition:opacity .3s;}
+/* 场景装饰通用 */
+.deco{position:absolute;pointer-events:none;}
+</style>
+<script>
+/* =====================================================================
+   数据配置
+   ===================================================================== */
+const ROOMS = {
+  bedroom: {
+    name:'温馨卧室', emo:'🛏️',
+    bg:'linear-gradient(178deg,#FFF8EE 0%,#FFEEDF 46%,#F6DCE9 74%,#EFD3E3 100%)',
+    fx:'dust',
+    deco:`
+      <div class="deco" style="left:7%;top:8%;width:27%;height:31%;border-radius:12px;background:linear-gradient(160deg,#FFF7EA,#FFE0B6);box-shadow:0 0 64px 16px rgba(255,210,160,.42),inset 0 0 0 6px rgba(255,255,255,.8);overflow:hidden">
+        <div style="position:absolute;inset:6px;border-radius:8px;background:linear-gradient(176deg,#CFE6F5 0%,#E7F1FA 46%,#FFF0D8 100%);border:2px solid rgba(255,255,255,.85)"></div>
+        <div style="position:absolute;left:8px;right:8px;top:10%;width:34%;height:34%;border-radius:50%;background:radial-gradient(circle,#FFFDF2,rgba(255,240,190,.4));left:60%"></div>
+        <div style="position:absolute;left:50%;top:6px;bottom:6px;width:2px;background:rgba(255,255,255,.85)"></div>
+        <div style="position:absolute;top:52%;left:6px;right:6px;height:2px;background:rgba(255,255,255,.85)"></div>
+      </div>
+      <div class="deco" style="left:4.4%;top:39.6%;width:32%;height:2.4%;border-radius:5px;background:linear-gradient(180deg,#FFFCF4,#EFDFC8);box-shadow:0 5px 12px rgba(170,140,120,.22)"></div>
+      <div class="deco" style="left:2.4%;top:6%;width:4.6%;height:35%;border-radius:10px 3px 3px 10px;background:repeating-linear-gradient(90deg,rgba(216,168,188,.85) 0 6px,rgba(240,208,220,.6) 6px 12px)"></div>
+      <div class="deco" style="left:0;bottom:0;width:100%;height:30%;background:linear-gradient(180deg,rgba(212,176,196,.18),rgba(194,158,180,.52));border-top:3px solid rgba(255,255,255,.45)"></div>
+      <div class="deco" style="right:8%;bottom:10%;width:21%;height:11%;border-radius:50%/68%;background:linear-gradient(165deg,#CFB3E3,#A98FC7);box-shadow:0 14px 26px rgba(140,110,170,.24),inset 0 7px 14px rgba(255,255,255,.5)"></div>
+      <div class="deco" style="right:10%;bottom:12.8%;width:17%;height:5.4%;border-radius:50%;background:radial-gradient(ellipse,#FFF6E8,#FFE0CE)"></div>
+      <div class="deco" style="left:16%;bottom:7%;width:24%;height:9%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,252,240,.55),rgba(255,244,228,0))"></div>
+      <div class="deco" style="right:5%;top:7%;width:6%;height:6%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFF6DC,#F3D79C);box-shadow:0 0 32px rgba(250,220,160,.55)"></div>`
+  },
+  living: {
+    name:'阳光客厅', emo:'☀️',
+    bg:'linear-gradient(178deg,#FFFDF0 0%,#FFEFD3 46%,#F7E5CC 74%,#EFDCC1 100%)',
+    fx:'dust',
+    deco:`
+      <div class="deco" style="left:5%;top:7%;width:31%;height:32%;border-radius:12px;background:linear-gradient(150deg,#FFFEF7,#FFE9C2);box-shadow:0 0 78px 22px rgba(255,225,170,.44),inset 0 0 0 7px rgba(255,255,255,.85);overflow:hidden">
+        <div style="position:absolute;inset:6px;border-radius:8px;background:linear-gradient(172deg,#D3E9F8,#F6F9FF 55%,#FFF3D9);border:2px solid rgba(255,255,255,.9)"></div>
+        <div style="position:absolute;right:12%;top:10%;width:36%;height:36%;border-radius:50%;background:radial-gradient(circle,#FFFCEB,rgba(255,238,190,.35))"></div>
+        <div style="position:absolute;left:50%;top:6px;bottom:6px;width:2px;background:rgba(255,255,255,.9)"></div>
+        <div style="position:absolute;top:52%;left:6px;right:6px;height:2px;background:rgba(255,255,255,.9)"></div>
+      </div>
+      <div class="deco" style="left:2.5%;top:38.6%;width:36%;height:2.2%;border-radius:5px;background:linear-gradient(180deg,#FFFDF7,#EEDCC2);box-shadow:0 5px 12px rgba(170,140,110,.2)"></div>
+      <div class="deco" style="left:0;bottom:0;width:100%;height:28%;background:linear-gradient(180deg,rgba(224,198,168,.18),rgba(204,176,146,.52));border-top:3px solid rgba(255,255,255,.4)"></div>
+      <div class="deco" style="right:4%;bottom:12%;width:35%;height:19%;border-radius:14px;background:linear-gradient(168deg,#F3D9BC,#DCB491);box-shadow:0 14px 26px rgba(180,140,110,.22)"></div>
+      <div class="deco" style="right:5.5%;bottom:24%;width:32%;height:11%;border-radius:16px 16px 8px 8px;background:linear-gradient(170deg,#FAE6CD,#E9C7A4);box-shadow:inset 0 5px 10px rgba(255,255,255,.6)"></div>
+      <div class="deco" style="right:36%;bottom:12%;width:5%;height:16%;border-radius:10px;background:linear-gradient(168deg,#E8CCA9,#CEA683)"></div>
+      <div class="deco" style="left:10%;bottom:19%;width:5.4%;height:9%;border-radius:5px 5px 12px 12px;background:linear-gradient(170deg,#E7CBB0,#C79B78);box-shadow:0 5px 12px rgba(150,120,90,.2)"></div>
+      <div class="deco" style="left:7.6%;bottom:27%;width:9.4%;height:11%;border-radius:52% 48% 46% 54%;background:radial-gradient(circle at 35% 35%,#C6E2B6,#8FB283);box-shadow:0 6px 14px rgba(120,150,110,.2)"></div>
+      <div class="deco" style="left:9.4%;bottom:33%;width:6%;height:7%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#D2EAC3,#9DBF8F)"></div>`
+  },
+  garden: {
+    name:'日式庭院', emo:'🎋',
+    bg:'linear-gradient(178deg,#F6F8EE 0%,#E9EFE0 46%,#DEE6D3 74%,#D6DFC9 100%)',
+    fx:'petal',
+    deco:`
+      <div class="deco" style="left:5%;top:7%;width:38%;height:40%;border-radius:8px;background:repeating-linear-gradient(90deg,#FCF8EF 0 15%,#EDE5D5 15% 16.5%,#FBF6EC 16.5% 32%,#EDE5D5 32% 33.5%);box-shadow:inset 0 0 0 5px #DCD2BC,0 10px 26px rgba(150,145,120,.18)"></div>
+      <div class="deco" style="left:0;bottom:0;width:100%;height:26%;background:linear-gradient(180deg,rgba(188,196,158,.25),rgba(166,176,138,.5));border-top:2px solid rgba(255,255,255,.5)"></div>
+      <div class="deco" style="right:8%;top:6%;width:13%;height:19%;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 40% 32%,#FFF9E3,#F0C377);box-shadow:0 0 40px 12px rgba(246,206,140,.5)"></div>
+      <div class="deco" style="right:12.6%;top:11%;width:4.5%;height:15%;background:linear-gradient(180deg,#E7DCC4,#CDBE9F);border-radius:4px"></div>
+      <div class="deco" style="left:13.6%;bottom:19%;width:4.6%;height:8%;border-radius:4px 4px 10px 10px;background:linear-gradient(170deg,#DCC7A8,#BFA383);box-shadow:0 5px 12px rgba(150,130,100,.2)"></div>
+      <div class="deco" style="left:11%;bottom:25%;width:10%;height:15%;border-radius:50% 50% 42% 58%;background:radial-gradient(circle at 38% 34%,#BBD3A6,#8FAB78)"></div>
+      <div class="deco" style="left:11%;bottom:14%;width:14%;height:10%;border-radius:50%;background:radial-gradient(circle,#DDE9C9,#BFD2A8);opacity:.55"></div>
+      <div class="deco" style="left:20%;bottom:6%;width:9%;height:4%;border-radius:50%;background:radial-gradient(ellipse,#CFD8C0,#BCC7AC)"></div>
+      <div class="deco" style="left:44%;bottom:3%;width:8%;height:3.5%;border-radius:50%;background:radial-gradient(ellipse,#D3DCC6,#C0CBB1)"></div>`
+  },
+  sakura: {
+    name:'樱花花园', emo:'🌸',
+    bg:'linear-gradient(178deg,#FFF7F7 0%,#FFE8EE 42%,#FADCE9 72%,#F4D2E3 100%)',
+    fx:'petal',
+    deco:`
+      <div class="deco" style="left:-10%;top:-12%;width:52%;height:44%;border-radius:50%;background:radial-gradient(circle at 52% 46%,rgba(255,196,214,.85),rgba(255,206,222,0) 68%)"></div>
+      <div class="deco" style="right:-12%;top:-14%;width:46%;height:40%;border-radius:50%;background:radial-gradient(circle at 45% 55%,rgba(255,214,228,.8),rgba(255,222,234,0) 70%)"></div>
+      <div class="deco" style="right:8%;top:22%;width:4.6%;height:4.6%;border-radius:50%;background:radial-gradient(circle,#FFDDE8,#F8B0C8);box-shadow:12px 8px 0 -1.5px rgba(255,206,220,.9),-3px 13px 0 -2px rgba(255,190,211,.85)"></div>
+      <div class="deco" style="left:14%;top:15%;width:3.6%;height:3.6%;border-radius:50%;background:radial-gradient(circle,#FFE4EC,#F9BCCF)"></div>
+      <div class="deco" style="left:0;bottom:0;width:100%;height:26%;background:linear-gradient(180deg,rgba(242,203,220,.22),rgba(232,180,206,.46));border-top:2px solid rgba(255,255,255,.5)"></div>
+      <div class="deco" style="right:10%;bottom:12%;width:22%;height:8%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.6),rgba(255,255,255,0))"></div>
+      <div class="deco" style="left:14%;bottom:9%;width:16%;height:6%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.45),rgba(255,255,255,0))"></div>`
+  },
+  starry: {
+    name:'星空夜晚', emo:'🌌',
+    bg:'linear-gradient(178deg,#1C1930 0%,#272243 42%,#3B3158 72%,#2C2547 100%)',
+    fx:'firefly', dark:true,
+    deco:`
+      <div class="deco" style="right:12%;top:8%;width:15%;height:15%;border-radius:50%;background:radial-gradient(circle at 42% 38%,#FFFCEB,#F2DFA6);box-shadow:0 0 70px 22px rgba(255,240,190,.32)"></div>
+      <div class="deco" style="left:7%;top:16%;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff,44px 28px 0 -0.5px #EAF3FF,96px -12px 0 -0.5px #FFF6DA,158px 46px 0 0 #fff,212px -18px 0 -1px #DCE9FF,58px 96px 0 0 #FFF1C4,148px 128px 0 -1px #fff,246px 84px 0 -0.5px #EFE6FF"></div>
+      <div class="deco" style="left:0;bottom:0;width:100%;height:28%;background:linear-gradient(180deg,rgba(30,26,52,.55),rgba(22,18,42,.82));border-top:1px solid rgba(255,255,255,.08)"></div>
+      <div class="deco" style="left:14%;bottom:15%;width:24%;height:12%;border-radius:50%;background:radial-gradient(ellipse,rgba(150,170,255,.22),rgba(150,170,255,0))"></div>
+      <div class="deco" style="right:8%;bottom:20%;width:16%;height:22%;background:linear-gradient(180deg,#4B4370,#332C52);clip-path:polygon(50% 0,100% 100%,0 100%);opacity:.8"></div>`
+  },
+  rain: {
+    name:'雨天窗边', emo:'🌧️',
+    bg:'linear-gradient(178deg,#EDF3F7 0%,#DEE8EF 44%,#CFDBE6 74%,#C6D3E0 100%)',
+    fx:'rain',
+    deco:`
+      <div class="deco" style="left:4%;top:7%;width:34%;height:38%;border-radius:12px;background:linear-gradient(160deg,rgba(206,228,242,.95),rgba(158,188,214,.95));box-shadow:inset 0 0 0 7px rgba(255,255,255,.62),0 12px 30px rgba(120,150,180,.2);overflow:hidden">
+        <div class="deco" style="inset:0;background:repeating-linear-gradient(10deg,rgba(255,255,255,.35) 0 2px,transparent 2px 14px);animation:rainStreak 1.6s linear infinite"></div>
+        <div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.6)"></div>
+        <div style="position:absolute;top:50%;left:0;right:0;height:2px;background:rgba(255,255,255,.6)"></div>
+      </div>
+      <div class="deco" style="left:1.4%;top:6%;width:3.6%;height:40%;border-radius:8px 3px 3px 8px;background:linear-gradient(90deg,rgba(150,175,200,.55),rgba(180,200,220,.25))"></div>
+      <div class="deco" style="left:0;bottom:0;width:100%;height:26%;background:linear-gradient(180deg,rgba(168,186,204,.24),rgba(150,170,192,.5));border-top:2px solid rgba(255,255,255,.4)"></div>
+      <div class="deco" style="right:10%;bottom:12%;width:26%;height:9%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.5),rgba(255,255,255,0))"></div>
+      <div class="deco" style="left:16%;bottom:9%;width:18%;height:6%;border-radius:50%;background:radial-gradient(ellipse,rgba(190,215,235,.5),rgba(190,215,235,0))"></div>`
+  },
+  snow: {
+    name:'冬日雪景', emo:'❄️',
+    bg:'linear-gradient(178deg,#FAFCFF 0%,#EDF4FC 44%,#DEE9F6 74%,#D5E2F0 100%)',
+    fx:'snow',
+    deco:`
+      <div class="deco" style="left:5%;top:7%;width:32%;height:36%;border-radius:12px;background:linear-gradient(160deg,rgba(226,240,255,.92),rgba(188,212,238,.95));box-shadow:inset 0 0 0 6px rgba(255,255,255,.8),0 12px 30px rgba(140,170,205,.22);overflow:hidden">
+        <div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.75)"></div>
+        <div style="position:absolute;top:52%;left:0;right:0;height:2px;background:rgba(255,255,255,.75)"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.95))"></div>
+      </div>
+      <div class="deco" style="left:0;bottom:0;width:100%;height:28%;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(228,238,248,.95));border-top:3px solid rgba(255,255,255,.9)"></div>
+      <div class="deco" style="right:7%;bottom:24%;width:10%;height:20%;background:linear-gradient(180deg,#9FBBAE,#7C9A8E);clip-path:polygon(50% 0,100% 100%,0 100%)"></div>
+      <div class="deco" style="right:15%;bottom:22%;width:8%;height:15%;background:linear-gradient(180deg,#AFCFC0,#8FAD9F);clip-path:polygon(50% 0,100% 100%,0 100%)"></div>
+      <div class="deco" style="left:10%;bottom:20%;width:12%;height:17%;background:linear-gradient(180deg,#A6C2B4,#88A499);clip-path:polygon(50% 0,100% 100%,0 100%)"></div>
+      <div class="deco" style="right:5%;bottom:12%;width:18%;height:7%;border-radius:50%;background:radial-gradient(ellipse,#FFFFFF,rgba(255,255,255,.2))"></div>`
+  },
+  sea: {
+    name:'海边度假屋', emo:'🌊',
+    bg:'linear-gradient(178deg,#FFF8E8 0%,#FFEACD 30%,#C6E7EF 56%,#A5D6E6 78%,#EAD9BC 100%)',
+    fx:'dust',
+    deco:`
+      <div class="deco" style="left:0;top:48%;width:100%;height:16%;background:linear-gradient(180deg,rgba(146,208,228,.55),rgba(92,172,208,.55))"></div>
+      <div class="deco" style="left:0;top:56%;width:100%;height:6%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.45) 0 22px,rgba(255,255,255,0) 22px 54px);opacity:.7"></div>
+      <div class="deco" style="right:13%;top:11%;width:11%;height:11%;border-radius:50%;background:radial-gradient(circle,#FFFBDF,#FFD782);box-shadow:0 0 60px 20px rgba(255,220,150,.45)"></div>
+      <div class="deco" style="right:20%;top:20%;width:22%;height:6%;border-radius:20px;background:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.2));opacity:.75"></div>
+      <div class="deco" style="left:0;bottom:0;width:100%;height:26%;background:linear-gradient(180deg,rgba(242,224,193,.7),rgba(226,203,167,.9));border-top:3px solid rgba(255,255,255,.5)"></div>
+      <div class="deco" style="left:8%;bottom:17%;width:24%;height:8%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.55),rgba(255,255,255,0))"></div>
+      <div class="deco" style="right:10%;bottom:20%;width:8%;height:16%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#B7D9C2,#8FB49F)"></div>`
+  }
+};
+
+/* 道具 / 食物 / 装扮 */
+const FOODS = {
+  kibble:{name:'猫粮',emo:'🍚',price:10,full:24,mood:5,exp:8,desc:'日常主食，吃饱最重要'},
+  can:{name:'罐头',emo:'🥫',price:26,full:40,mood:12,exp:16,desc:'香喷喷的肉罐头，超爱'},
+  fish:{name:'小鱼干',emo:'🐟',price:16,full:16,mood:20,exp:10,desc:'零食，会让猫猫超开心'},
+  stick:{name:'猫条',emo:'🍭',price:30,full:22,mood:26,exp:20,desc:'终极诱惑，幸福感拉满'}
+};
+
+const TOYS = {
+  wand:{name:'逗猫棒',emo:'🎣',price:0,desc:'甩一甩，猫猫会扑过来'},
+  yarn:{name:'毛线球',emo:'🧶',price:0,desc:'滚来滚去，越滚越兴奋'},
+  laser:{name:'激光笔',emo:'🔴',price:0,desc:'追着红点跑，永远抓不到'},
+  box:{name:'纸箱',emo:'📦',price:0,desc:'再好的窝也比不上纸箱'},
+  mouse:{name:'玩具老鼠',emo:'🐭',price:0,desc:'悄悄靠近，再猛地一扑'}
+};
+
+const ACCS = {
+  none:{name:'不戴',emo:'🚫',price:0,desc:'保持原本的样子'},
+  bow:{name:'蝴蝶结',emo:'🎀',price:120,desc:'系在耳边的粉色蝴蝶结'},
+  scarf:{name:'围巾',emo:'🧣',price:160,desc:'软软的针织围巾，很保暖'},
+  hat:{name:'小帽子',emo:'🎩',price:200,desc:'一顶有点正经的小帽子'},
+  bell:{name:'铃铛',emo:'🔔',price:90,desc:'走路会叮当响的小铃铛'}
+};
+
+const PERSONAS = {
+  活泼:{emo:'🐾',desc:'上蹿下跳，永远有用不完的劲'},
+  傲娇:{emo:'😼',desc:'嘴上嫌弃，身体很诚实'},
+  黏人:{emo:'🥺',desc:'一刻都离不开你'},
+  贪吃:{emo:'🍗',desc:'眼里只有小鱼干'},
+  高冷:{emo:'🧊',desc:'保持距离，但会偷偷看你'},
+  胆小:{emo:'🫣',desc:'一有动静就躲起来'}
+};
+
+const MOODS = {
+  happy:{name:'开心',emo:'😸',cls:'mint'},
+  excited:{name:'兴奋',emo:'🤩',cls:'mint'},
+  curious:{name:'好奇',emo:'👀',cls:'lav'},
+  sleepy:{name:'困倦',emo:'😴',cls:'lav'},
+  hungry:{name:'饿肚子',emo:'🍽️',cls:''},
+  thirsty:{name:'口渴',emo:'💧',cls:''},
+  sad:{name:'有点失落',emo:'😔',cls:''},
+  angry:{name:'生气',emo:'😾',cls:''},
+  bored:{name:'无聊',emo:'😑',cls:'lav'},
+  shy:{name:'害羞',emo:'☺️',cls:''},
+  love:{name:'超级喜欢',emo:'💗',cls:''},
+  dirty:{name:'脏兮兮',emo:'🧽',cls:''}
+};
+
+/* 台词库 */
+const DLG = {
+  idle:{
+    活泼:['在屋里巡视一圈…','尾巴甩得啪啪响','突然原地弹了一下'],
+    傲娇:['别以为我在等你，我只是路过','哼，勉强陪你一会','（把头扭到一边，但眼睛在看你）'],
+    黏人:['你去哪了呀…','蹭蹭你的手','趴在你脚边不动了'],
+    贪吃:['食盆好像空了…','闻到了罐头的味道？','（盯着你的口袋看）'],
+    高冷:['（安静地坐着，假装没看见你）','（用余光瞄了一眼）','保持优雅，保持距离'],
+    胆小:['刚才好像有声音…','（耳朵转向门口）','缩成一小团，只露出眼睛']
+  },
+  pet:{
+    活泼:['好舒服！再来！','呼噜呼噜——','翻身把肚皮露出来'],
+    傲娇:['…就、就这一次哦','勉为其难地享受一下','（眯起眼睛，尾巴尖在抖）'],
+    黏人:['不要停嘛…','把头顶过来蹭你的手心','呼噜声大得像小摩托'],
+    贪吃:['摸一下就要一条小鱼干不过分吧','摸头换零食，成交？','（边享受边偷看食盆）'],
+    高冷:['（没有躲开，也没有靠过来）','嗯，手法还行'],
+    胆小:['（先僵了一下，然后慢慢放松）','小心一点…轻一点…']
+  },
+  feed:{
+    活泼:['嗷呜！开动啦','吃得飞快，差点呛到'],
+    傲娇:['这个…味道一般（吃完了）'],
+    黏人:['你喂的才好吃嘛'],
+    贪吃:['还有吗还有吗还有吗'],
+    高冷:['放在那里就好，我会自己吃'],
+    胆小:['等你走开一点我再吃…（然后吃光了）']
+  },
+  play:{
+    活泼:['扑！抓到了！','眼睛都亮了'],
+    傲娇:['才不是想玩，是你非要逗我'],
+    黏人:['一起玩一起玩！'],
+    贪吃:['玩完有奖励吗'],
+    高冷:['（盯着玩具，动了一下爪子）'],
+    胆小:['这个东西会咬人吗…']
+  },
+  hungry:['肚子咕咕叫了…','食盆空空的，好难过','能给我一点吃的吗'],
+  thirsty:['水碗干干的…','想喝水了'],
+  sleepy:['眼皮好重…','要去睡一会了','（打了个大大的哈欠）'],
+  angry:['不要碰那里！','喵！生气了','尾巴炸开了'],
+  bored:['好无聊，你在忙什么','盯着一粒灰尘看了十分钟'],
+  love:['最喜欢你了','在你身边最安心','（把脑袋靠过来）'],
+  night:['夜深了，你怎么还不睡','陪你熬夜，但我先打个盹'],
+  morning:['早上好，先喂我再说','太阳出来了，伸个懒腰']
+};
+
+/* 成就定义 */
+const ACH_LIST = [
+  {id:'first', name:'初次见面', ico:'🌱', desc:'第一次打开猫咪小屋'},
+  {id:'lv5', name:'小小成长', ico:'⭐', desc:'猫咪达到 5 级'},
+  {id:'lv10', name:'陪伴成习惯', ico:'🌟', desc:'猫咪达到 10 级'},
+  {id:'bond50', name:'信任', ico:'💞', desc:'亲密度达到 50'},
+  {id:'bond80', name:'形影不离', ico:'💖', desc:'亲密度达到 80'},
+  {id:'feed50', name:'饲养员', ico:'🍚', desc:'累计喂食 50 次'},
+  {id:'pet100', name:'撸猫大师', ico:'🤍', desc:'累计抚摸 100 次'},
+  {id:'play30', name:'游戏搭子', ico:'🎣', desc:'累计玩耍 30 次'},
+  {id:'rich', name:'小富翁', ico:'🪙', desc:'金币超过 1000'},
+  {id:'alldecor', name:'装修达人', ico:'🏠', desc:'解锁全部家具装饰'},
+  {id:'allacc', name:'时尚猫猫', ico:'🎀', desc:'集齐全部装扮'},
+  {id:'sign7', name:'七天坚持', ico:'📅', desc:'连续签到 7 天'},
+  {id:'mini10', name:'小游戏高手', ico:'🏆', desc:'累计完成 10 次小游戏'},
+  {id:'nightowl', name:'夜猫子', ico:'🌙', desc:'在深夜陪伴猫咪'},
+  {id:'photo', name:'专属照片', ico:'📷', desc:'更换过猫咪照片'}
+];
+
+/* 家具装饰 */
+const DECOR = {
+  bed:{name:'猫窝',emo:'🛏️',price:80,desc:'软软的圆形猫窝'},
+  tower:{name:'猫爬架',emo:'🗼',price:180,desc:'可以爬到更高的地方'},
+  bowl:{name:'食盆',emo:'🥣',price:40,desc:'让吃饭更有仪式感'},
+  water:{name:'水碗',emo:'💧',price:40,desc:'随时补充水分'},
+  rug:{name:'地毯',emo:'🟫',price:60,desc:'踩上去很舒服'},
+  plant:{name:'绿植',emo:'🪴',price:50,desc:'一点点自然气息'},
+  light:{name:'小夜灯',emo:'💡',price:70,desc:'夜里也有温暖的光'},
+  frame:{name:'相框',emo:'🖼️',price:90,desc:'把猫咪的照片挂起来'}
+};
+</script>
+<style>
+@keyframes rainStreak{from{transform:translateY(-40%)}to{transform:translateY(40%)}}
+</style>
+<script>
+/* =====================================================================
+   工具
+   ===================================================================== */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const KEY = 'doubao_cat_pet_v1';
+
+/* =====================================================================
+   状态
+   ===================================================================== */
+function defaultState() {
+  return {
+    v: 1,
+    firstRun: true,
+    name: '豆豆',
+    persona: '活泼',
+    stats: { full: 68, water: 66, mood: 76, energy: 82, clean: 78, health: 88, bond: 22 },
+    level: 1,
+    exp: 0,
+    coins: 150,
+    inv: { kibble: 5, can: 2, fish: 3, stick: 1 },
+    owned: { wand: true, yarn: true, laser: true, box: false, mouse: false },
+    decor: {},
+    accs: [],
+    equipped: 'none',
+    room: 'bedroom',
+    pos: { x: 0.46, y: 0.9 },
+    photo: null,
+    counters: { pet: 0, feed: 0, play: 0, care: 0, mini: 0, total: 0 },
+    favToy: 'wand',
+    favPet: 'head',
+    tasks: { day: '', items: [], claimed: {} },
+    sign: { last: '', streak: 0, total: 0 },
+    achievements: [],
+    memories: [],
+    settings: { theme: 'light', volume: 0.7, quiet: false, auto: true, speed: 1, scale: 1, showHint: true },
+    easter: {},
+    lastSeen: Date.now(),
+    playTime: 0,
+    lastGreet: ''
+  };
+}
+
+let S = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    const base = defaultState();
+    return Object.assign(base, o, {
+      stats: Object.assign(base.stats, o.stats || {}),
+      inv: Object.assign(base.inv, o.inv || {}),
+      owned: Object.assign(base.owned, o.owned || {}),
+      settings: Object.assign(base.settings, o.settings || {}),
+      counters: Object.assign(base.counters, o.counters || {}),
+      pos: Object.assign(base.pos, o.pos || {})
+    });
+  } catch (e) { return null; }
+}
+
+let saveTimer = null;
+function saveState() {
+  if (!S) return;
+  S.lastSeen = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+}
+function saveSoon() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveState, 800);
+}
+
+/* =====================================================================
+   数值
+   ===================================================================== */
+function needExp(lv) { return Math.round(80 * Math.pow(lv, 1.28)); }
+function bondStage(b) {
+  if (b < 30) return '初见';
+  if (b < 50) return '熟悉';
+  if (b < 68) return '亲密';
+  if (b < 85) return '依赖';
+  return '灵魂伴侣';
+}
+
+function addStat(k, v) {
+  if (!(k in S.stats)) return;
+  S.stats[k] = clamp(S.stats[k] + v, 0, 100);
+}
+function gainExp(n) {
+  S.exp += n;
+  let up = false;
+  while (S.exp >= needExp(S.level)) {
+    S.exp -= needExp(S.level);
+    S.level++;
+    up = true;
+  }
+  if (up) {
+    addStat('bond', 3);
+    Cat.roar();
+    say(pick(['呜哇——我升级了！', '又长大了一点点', `Lv.${S.level} 啦！`]), { heart: true });
+    burstAtCat('star', 16);
+    toast(`🎉 升级到 Lv.${S.level}`, 'gold');
+    checkAch();
+  }
+  renderAll();
+  saveSoon();
+}
+function addCoins(n) {
+  S.coins = Math.max(0, S.coins + n);
+  renderCoins();
+  saveSoon();
+}
+const plusCoin = (x, y, n) => floatText(x, y, `+${n} 🪙`);
+
+/* =====================================================================
+   音效（WebAudio 合成，无外部依赖）
+   ===================================================================== */
+const Sound = {
+  ac: null, noise: null, purrSrc: null,
+  ready() {
+    if (!this.ac) {
+      try {
+        const C = window.AudioContext || window.webkitAudioContext;
+        this.ac = new C();
+        const len = this.ac.sampleRate * 2;
+        const buf = this.ac.createBuffer(1, len, this.ac.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        this.noise = buf;
+      } catch (e) { return null; }
+    }
+    if (this.ac.state === 'suspended') this.ac.resume();
+    return this.ac;
+  },
+  vol() { return S.settings.quiet ? 0 : S.settings.volume; },
+  tone(freq, dur, type, gain, slide) {
+    const ac = this.ready(); if (!ac) return;
+    const g = this.vol(); if (g <= 0) return;
+    const o = ac.createOscillator(), gn = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, ac.currentTime);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, slide), ac.currentTime + dur);
+    gn.gain.setValueAtTime(0, ac.currentTime);
+    gn.gain.linearRampToValueAtTime((gain || 0.3) * g, ac.currentTime + dur * 0.18);
+    gn.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+    o.connect(gn); gn.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime + dur + 0.02);
+  },
+  noiseBurst(dur, gain, freq) {
+    const ac = this.ready(); if (!ac || !this.noise) return;
+    const g = this.vol(); if (g <= 0) return;
+    const src = ac.createBufferSource(); src.buffer = this.noise;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq || 2400;
+    const gn = ac.createGain();
+    gn.gain.setValueAtTime((gain || 0.2) * g, ac.currentTime);
+    gn.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+    src.connect(f); f.connect(gn); gn.connect(ac.destination);
+    src.start(); src.stop(ac.currentTime + dur);
+  },
+  meow(high) {
+    const ac = this.ready(); if (!ac) return;
+    const g = this.vol(); if (g <= 0) return;
+    const t = ac.currentTime;
+    const f0 = high ? 620 : 430;
+    const o = ac.createOscillator(); o.type = 'sawtooth';
+    const o2 = ac.createOscillator(); o2.type = 'sine';
+    const gn = ac.createGain();
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 4;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.linearRampToValueAtTime(f0 * 1.5, t + 0.12);
+    o.frequency.linearRampToValueAtTime(f0 * 0.85, t + 0.42);
+    o2.frequency.setValueAtTime(f0 * 2, t);
+    o2.frequency.linearRampToValueAtTime(f0 * 1.1, t + 0.42);
+    gn.gain.setValueAtTime(0.0001, t);
+    gn.gain.linearRampToValueAtTime(0.26 * g, t + 0.07);
+    gn.gain.linearRampToValueAtTime(0.18 * g, t + 0.28);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    o.connect(f); o2.connect(f); f.connect(gn); gn.connect(ac.destination);
+    o.start(t); o2.start(t); o.stop(t + 0.52); o2.stop(t + 0.52);
+  },
+  purr(dur) {
+    const ac = this.ready(); if (!ac || !this.noise) return;
+    const g = this.vol(); if (g <= 0) return;
+    const t = ac.currentTime, d = dur || 1.4;
+    const src = ac.createBufferSource(); src.buffer = this.noise; src.loop = true;
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+    const gn = ac.createGain();
+    const lfo = ac.createOscillator(); lfo.frequency.value = 24;
+    const lfoGain = ac.createGain(); lfoGain.gain.value = 0.5;
+    gn.gain.value = 0.05 * g;
+    lfo.connect(lfoGain); lfoGain.connect(gn.gain);
+    src.connect(f); f.connect(gn); gn.connect(ac.destination);
+    gn.gain.setValueAtTime(0.05 * g, t);
+    gn.gain.linearRampToValueAtTime(0.01 * g, t + d);
+    src.start(t); lfo.start(t);
+    src.stop(t + d); lfo.stop(t + d);
+  },
+  crunch() { this.noiseBurst(0.09, 0.22, 2600); setTimeout(() => this.noiseBurst(0.08, 0.16, 2100), 130); setTimeout(() => this.noiseBurst(0.07, 0.12, 2800), 260); },
+  lapWater() { this.noiseBurst(0.05, 0.1, 900); setTimeout(() => this.noiseBurst(0.05, 0.08, 900), 180); setTimeout(() => this.noiseBurst(0.05, 0.06, 900), 360); },
+  coin() { this.tone(880, 0.14, 'triangle', 0.2); setTimeout(() => this.tone(1320, 0.22, 'triangle', 0.18), 120); },
+  success() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.28, 'sine', 0.18), i * 110)); },
+  blip() { this.tone(660, 0.08, 'sine', 0.12); },
+  pop() { this.tone(420, 0.1, 'sine', 0.14, 700); },
+  error() { this.tone(300, 0.2, 'square', 0.1, 180); },
+  brush() { this.noiseBurst(0.28, 0.09, 3200); },
+  water() { this.noiseBurst(0.6, 0.1, 700); }
+};
+</script>
+<style>
+.cat-host{transform:translate(-50%,-100%);}
+.float-txt{
+  position:fixed;z-index:60;pointer-events:none;font-size:13px;font-weight:800;color:#fff;
+  padding:4px 10px;border-radius:99px;background:rgba(245,143,161,.9);
+  box-shadow:0 6px 14px rgba(245,143,161,.35);
+  animation:floatUp 1.2s ease-out forwards;white-space:nowrap;
+}
+@keyframes floatUp{0%{transform:translate(-50%,0) scale(.8);opacity:0}
+  18%{transform:translate(-50%,-12px) scale(1);opacity:1}
+  100%{transform:translate(-50%,-56px) scale(.92);opacity:0}}
+.toast.gold{background:linear-gradient(135deg,#FFC97E,#F58FA1);}
+</style>
+<script>
+/* =====================================================================
+   特效：环境粒子 + 互动粒子
+   ===================================================================== */
+const FX = {
+  cv: null, cx: null, w: 0, h: 0, list: [], amb: [], t: 0, raf: null,
+  init() {
+    this.cv = $('#fx'); this.cx = this.cv.getContext('2d');
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    this.loop();
+  },
+  resize() {
+    if (!this.cv) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = this.cv.parentElement.getBoundingClientRect();
+    this.w = r.width; this.h = r.height;
+    this.cv.width = Math.max(1, r.width * dpr);
+    this.cv.height = Math.max(1, r.height * dpr);
+    this.cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.buildAmbient();
+  },
+  buildAmbient() {
+    const fx = (ROOMS[S.room] || ROOMS.bedroom).fx;
+    this.amb = [];
+    if (!fx) return;
+    const n = fx === 'rain' ? 55 : fx === 'snow' ? 48 : fx === 'petal' ? 26 : fx === 'firefly' ? 18 : 22;
+    for (let i = 0; i < n; i++) this.amb.push(this.spawnAmb(fx));
+  },
+  spawnAmb(fx) {
+    const w = this.w || 600, h = this.h || 400;
+    const o = { x: Math.random() * w, y: Math.random() * h, r: rnd(1, 3), a: rnd(.15, .55), ph: Math.random() * 6.28, sp: rnd(.3, 1.1) };
+    if (fx === 'rain') { o.ly = rnd(10, 20); o.r = rnd(.8, 1.6); o.v = rnd(180, 320); }
+    if (fx === 'snow') { o.v = rnd(12, 34); o.rot = Math.random() * 6.28; }
+    if (fx === 'petal') { o.v = rnd(14, 32); o.rot = Math.random() * 6.28; o.r = rnd(3, 6); o.hue = pick(['#FFC7D6', '#FFB3C8', '#FFE0E6']); }
+    if (fx === 'firefly') { o.v = rnd(4, 12); o.r = rnd(1.5, 3.4); o.hue = pick(['#FFE9A8', '#D7F7C4', '#FFD7F0']); }
+    if (fx === 'dust') { o.v = rnd(2, 8); o.r = rnd(1, 2.6); }
+    o.fx = fx;
+    return o;
+  },
+  spawn(x, y, type, n) {
+    n = n || 10;
+    for (let i = 0; i < n; i++) {
+      this.list.push({
+        x, y,
+        vx: rnd(-70, 70), vy: rnd(-120, -40),
+        life: 1, max: rnd(.8, 1.5), size: rnd(10, 20),
+        type: type || 'heart', rot: rnd(-.5, .5), vr: rnd(-2, 2)
+      });
+    }
+  },
+  loop() {
+    cancelAnimationFrame(this.raf);
+    let last = performance.now();
+    const step = (now) => {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      this.t += dt;
+      const cx = this.cx;
+      if (!cx) return;
+      cx.clearRect(0, 0, this.w, this.h);
+      const room = ROOMS[S.room] || ROOMS.bedroom;
+      const fx = room.fx;
+      // 环境
+      for (const p of this.amb) {
+        p.y += p.v * dt;
+        if (fx === 'rain') { p.x -= 26 * dt; }
+        else if (fx === 'snow') { p.x += Math.sin(this.t * .8 + p.ph) * 12 * dt; p.rot += dt; }
+        else if (fx === 'petal') { p.x += Math.sin(this.t * .6 + p.ph) * 22 * dt; p.y += p.v * dt * .8; p.rot += dt * 2; }
+        else if (fx === 'firefly') { p.x += Math.cos(this.t * .5 + p.ph) * 16 * dt; p.y += Math.sin(this.t * .4 + p.ph * 2) * 10 * dt; }
+        else { p.x += Math.sin(this.t * .4 + p.ph) * 6 * dt; p.y += Math.cos(this.t * .3 + p.ph) * 4 * dt; }
+        if (p.y > this.h + 20) { p.y = -20; p.x = Math.random() * this.w; }
+        if (p.y < -30) { p.y = this.h + 10; p.x = Math.random() * this.w; }
+        if (p.x < -20) p.x = this.w + 10;
+        if (p.x > this.w + 20) p.x = -10;
+        if (fx === 'rain') {
+          cx.strokeStyle = `rgba(170,205,230,${p.a * .8})`; cx.lineWidth = p.r;
+          cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x - 2, p.y + p.ly); cx.stroke();
+        } else if (fx === 'snow') {
+          cx.fillStyle = `rgba(255,255,255,${p.a})`;
+          cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.3); cx.fill();
+        } else if (fx === 'petal') {
+          cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
+          cx.fillStyle = p.hue; cx.globalAlpha = p.a;
+          cx.beginPath(); cx.ellipse(0, 0, p.r, p.r * .55, 0, 0, 6.3); cx.fill(); cx.restore();
+        } else if (fx === 'firefly') {
+          const gl = .55 + .45 * Math.sin(this.t * 2.2 + p.ph);
+          cx.globalAlpha = p.a * gl; cx.fillStyle = p.hue;
+          cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.3); cx.fill();
+          cx.globalAlpha = p.a * gl * .35;
+          cx.beginPath(); cx.arc(p.x, p.y, p.r * 3.4, 0, 6.3); cx.fill();
+          cx.globalAlpha = 1;
+        } else {
+          cx.globalAlpha = p.a; cx.fillStyle = room.dark ? '#FFF4D8' : '#FFF8E7';
+          cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.3); cx.fill(); cx.globalAlpha = 1;
+        }
+      }
+      // 互动粒子
+      for (let i = this.list.length - 1; i >= 0; i--) {
+        const p = this.list[i];
+        p.life -= dt / p.max;
+        p.vy += 90 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        if (p.life <= 0) { this.list.splice(i, 1); continue; }
+        cx.save();
+        cx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4));
+        cx.translate(p.x, p.y); cx.rotate(p.rot);
+        cx.font = `${p.size}px serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        const ch = { heart: '💗', star: '✨', sparkle: '✧', fish: '🐟', water: '💧', bubble: '○', soot: '🌫️', coin: '🪙' }[p.type] || '✨';
+        cx.fillText(ch, 0, 0);
+        cx.restore();
+      }
+      this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+  }
+};
+
+/* =====================================================================
+   猫咪控制器
+   ===================================================================== */
+function posMaxY() { return document.body.classList.contains('desktop-mode') ? .84 : .96; }
+const Cat = {
+  host: null, svg: null, sleeping: false, pose: 'sit',
+  emotion: 'happy', busy: false, walking: false,
+  init() {
+    this.host = $('#catHost'); this.svg = $('#catSvg');
+    this.place(); this.size();
+  },
+  size() {
+    const stage = $('#stage');
+    const f = stage.clientWidth < 560 ? .62 : .40;
+    const base = Math.min(340, Math.max(150, Math.min(stage.clientWidth * f, stage.clientHeight * .58)));
+    this.host.style.width = (base * S.settings.scale) + 'px';
+  },
+  place() {
+    const stage = $('#stage');
+    const w = stage.clientWidth, h = stage.clientHeight;
+    this.host.style.left = (S.pos.x * w) + 'px';
+    this.host.style.top = (S.pos.y * h) + 'px';
+    this.shadow();
+  },
+  shadow() {
+    const sh = $('#catShadow'); if (!sh) return;
+    sh.style.opacity = this.sleeping ? '.55' : '1';
+  },
+  setPose(p) {
+    this.pose = p;
+    $('#poseSit').style.opacity = p === 'sit' ? 1 : 0;
+    $('#poseBelly').style.opacity = p === 'belly' ? 1 : 0;
+    $('#poseSleep').style.opacity = p === 'sleep' ? 1 : 0;
+    this.sleeping = (p === 'sleep');
+    this.shadow();
+  },
+  clearTemp() {
+    const c = this.host.classList;
+    ['blink', 'twitch', 'stretch', 'hop', 'landed', 'lick', 'shake', 'pounce', 'happy', 'walking', 'dangling', 'purring'].forEach(k => c.remove(k));
+  },
+  temp(cls, dur) {
+    this.host.classList.add(cls);
+    setTimeout(() => this.host.classList.remove(cls), dur || 600);
+  },
+  blink() {
+    if (this.sleeping) return;
+    this.host.classList.add('blink');
+    setTimeout(() => this.host.classList.remove('blink'), 320);
+  },
+  twitch() { this.temp('twitch', 520); },
+  stretch() { this.temp('stretch', 1500); },
+  jump() {
+    this.host.classList.add('hop');
+    Sound.pop();
+    setTimeout(() => {
+      this.host.classList.remove('hop');
+      this.temp('landed', 340);
+    }, 620);
+  },
+  pounce() { this.temp('pounce', 700); Sound.pop(); },
+  roll() {
+    this.setPose('belly');
+    setTimeout(() => { if (this.pose === 'belly') this.setPose('sit'); }, 3200);
+  },
+  sleep() {
+    this.setPose('sleep');
+    this.walking = false;
+    this.host.classList.remove('walking');
+    setTimeout(() => { if (this.sleeping) say(pick(['呼…呼…', '（睡得很沉）']), { silent: true }); }, 1200);
+  },
+  wake() {
+    if (!this.sleeping) return;
+    this.setPose('sit');
+    this.temp('stretch', 1400);
+    Sound.meow(true);
+  },
+  purr(d) {
+    this.temp('purring', 1400);
+    Sound.purr(d);
+  },
+  walkTo(nx, ny, speed) {
+    nx = clamp(nx, .12, .88); ny = clamp(ny, .55, posMaxY());
+    this.walking = true;
+    this.host.classList.add('walking');
+    const stage = $('#stage');
+    const w = stage.clientWidth, h = stage.clientHeight;
+    const sx = S.pos.x * w, sy = S.pos.y * h;
+    const tx = nx * w, ty = ny * h;
+    const dist = Math.hypot(tx - sx, ty - sy);
+    const dur = Math.max(320, dist / ((speed || 90) * S.settings.speed) * 1000);
+    const t0 = performance.now();
+    const self = this;
+    const step = (now) => {
+      if (!this.walking) return;
+      const k = Math.min(1, (now - t0) / dur);
+      const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      S.pos.x = (sx + (tx - sx) * e) / w;
+      S.pos.y = (sy + (ty - sy) * e) / h;
+      this.place();
+      if (k < 1) requestAnimationFrame(step);
+      else { this.walking = false; this.host.classList.remove('walking'); }
+    };
+    requestAnimationFrame(step);
+  },
+  stopWalk() { this.walking = false; this.host.classList.remove('walking'); },
+  roar(high) { Sound.meow(high); }
+};
+</script>
+<script>
+/* =====================================================================
+   气泡 / 提示 / 飘字
+   ===================================================================== */
+let bubbleTimer = null;
+function placeBubble() {
+  const h = $('#catHost').getBoundingClientRect();
+  const st = $('#stage').getBoundingClientRect();
+  const b = $('#bubble');
+  const left = h.left - st.left + h.width / 2;
+  b.style.left = clamp(left, 96, st.width - 96) + 'px';
+  b.style.bottom = (st.height - (h.top - st.top) + 14) + 'px';
+}
+function say(text, opt) {
+  opt = opt || {};
+  const b = $('#bubble');
+  b.textContent = text;
+  b.classList.toggle('heart', !!opt.heart);
+  b.classList.toggle('small', !!opt.small);
+  b.classList.add('show');
+  placeBubble();
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => b.classList.remove('show'), opt.dur || 2600);
+  if (opt.sound !== false) Sound.blip();
+}
+function toast(msg, kind) {
+  const w = $('#toastWrap');
+  const d = document.createElement('div');
+  d.className = 'toast' + (kind ? ' ' + kind : '');
+  d.textContent = msg;
+  w.appendChild(d);
+  setTimeout(() => d.remove(), 2400);
+}
+function floatText(x, y, txt) {
+  const d = document.createElement('div');
+  d.className = 'float-txt'; d.textContent = txt;
+  d.style.left = x + 'px'; d.style.top = y + 'px';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 1200);
+}
+function burstAtCat(type, n) {
+  const h = $('#catHost').getBoundingClientRect();
+  const s = $('#stage').getBoundingClientRect();
+  FX.spawn(h.left - s.left + h.width / 2 + rnd(-30, 30), h.top - s.top + h.height * .45, type, n || 12);
+}
+function burstAtPointer(e, type, n) {
+  if (!e) return;
+  const s = $('#stage').getBoundingClientRect();
+  FX.spawn(e.clientX - s.left, e.clientY - s.top, type, n || 10);
+}
+
+/* =====================================================================
+   情绪
+   ===================================================================== */
+function computeEmotion() {
+  const st = S.stats;
+  let e = 'happy';
+  if (st.full < 26) e = 'hungry';
+  else if (st.water < 28) e = 'thirsty';
+  else if (st.energy < 22) e = 'sleepy';
+  else if (st.clean < 26) e = 'dirty';
+  else if (st.mood < 32) e = 'sad';
+  else if (st.mood < 44) e = 'bored';
+  else if (st.health < 45) e = 'sad';
+  else if (st.mood > 82 && st.bond > 55) e = 'love';
+  else e = 'happy';
+  if (!Cat.sleeping && e === 'happy' && Math.random() < .12) e = pick(['curious', 'shy', 'excited']);
+  return e;
+}
+function updateEmotion() {
+  const e = computeEmotion();
+  if (e !== Cat.emotion) {
+    Cat.emotion = e;
+    if (e === 'love') Cat.temp('happy', 2600);
+    else if (e !== 'shy') Cat.host.classList.remove('happy');
+    renderMoodTag();
+  }
+}
+
+/* =====================================================================
+   互动
+   ===================================================================== */
+const lastAct = {};
+function cooled(key, ms) {
+  const t = Date.now();
+  if (lastAct[key] && t - lastAct[key] < ms) return true;
+  return false;
+}
+function markAct(key) { lastAct[key] = Date.now(); S.counters.total++; }
+
+function addBond(v) { S.stats.bond = clamp(S.stats.bond + v, 0, 100); }
+
+function petPart(part, e) {
+  if (Cat.sleeping) { Cat.wake(); toast('猫咪醒来了，伸了个懒腰'); return; }
+  Cat.host.classList.remove('dangling');
+  Cat.stopWalk();
+  const reduce = cooled('pet' + part, 90) ? .35 : 1;
+  markAct('pet');
+  S.counters.pet++;
+  addBond(part === 'belly' ? 1.6 : 2.6);
+  addStat('mood', (part === 'head' ? 6 : part === 'belly' ? 4 : 5) * reduce);
+  addStat('health', .5);
+  gainExp(3);
+  burstAtPointer(e, part === 'belly' ? 'heart' : 'star', 8);
+  Sound.purr(1.2);
+
+  if (part === 'head') {
+    Cat.temp('happy', 900);
+    say(pick(['呼噜呼噜…好舒服', '嗯…就是这里，再挠挠', '（把头往你手心里顶）']), { heart: true });
+  } else if (part === 'back') {
+    Cat.host.classList.add('happy');
+    say(pick(['被摸到背上啦～', '（眯起眼睛，尾巴轻轻甩）', '背上一整片都酥了']));
+    setTimeout(() => Cat.host.classList.remove('happy'), 1600);
+  } else {
+    if (S.persona === '傲娇' || S.persona === '高冷' || Math.random() < .35) {
+      Cat.host.classList.remove('happy');
+      say(pick(['肚皮是禁区！', '喵！不许摸那里！', '（一爪子按住你的手）']));
+      Cat.pounce();
+      addStat('mood', -2);
+    } else {
+      Cat.roll();
+      say(pick(['翻肚皮啦，这是信任的意思', '随便摸，我不怕痒', '（四爪朝天，一脸享受）']), { heart: true });
+      addStat('mood', 6);
+    }
+  }
+  renderStats(); saveSoon();
+}
+
+function feedItem(key) {
+  const f = FOODS[key]; if (!f) return;
+  if ((S.inv[key] || 0) <= 0) { toast('这个食物没有了，去商店补充吧'); Sound.error(); return; }
+  if (cooled('feed', 400)) return;
+  markAct('feed');
+  S.inv[key]--;
+  S.counters.feed++;
+  addStat('full', f.full); addStat('mood', f.mood); addStat('clean', -3); addStat('water', -2);
+  gainExp(f.exp); addBond(1.8);
+  Sound.crunch();
+  Cat.stopWalk(); Cat.host.classList.remove('happy');
+  Cat.temp('lick', 700);
+  say(pick(['嗷呜，开动啦！', '好吃好吃好吃', '（埋头吃得很认真）']));
+  burstAtCat('fish', 6);
+  if (key === 'stick' || key === 'can') Cat.temp('happy', 1500);
+  renderStats(); renderInv(); checkAch(); saveSoon();
+}
+
+function drinkWater(silent) {
+  if (S.stats.water > 96) { toast('猫咪现在不太渴'); return; }
+  addStat('water', 30); addStat('mood', 3); addStat('full', 3);
+  gainExp(5); addBond(1);
+  Sound.lapWater();
+  burstAtCat('water', 6);
+  if (!silent) say(pick(['咕噜咕噜…解渴了', '（小舌头舔得很快）']));
+  renderStats(); saveSoon();
+}
+
+function useToy(toy) {
+  if (!S.owned[toy]) { toast('还没有这个玩具，去商店看看吧'); Sound.error(); return; }
+  if (Cat.sleeping) Cat.wake();
+  markAct('play'); S.counters.play++;
+  S.favToy = toy;
+  addStat('mood', 14); addStat('energy', -8); addStat('clean', -2);
+  gainExp(10); addBond(2.6);
+  Sound.pop();
+  let text = '';
+  if (toy === 'wand') { text = '逗猫棒来啦，眼睛锁定了！'; Cat.pounce(); setTimeout(() => Cat.stretch(), 500); }
+  else if (toy === 'yarn') { text = '毛线球滚出去啦，追！'; Cat.pounce(); setTimeout(() => Cat.walkTo(rnd(.25, .75), rnd(.7, .92), 120), 600); }
+  else if (toy === 'laser') { text = '红点出现——永远抓不到的那种'; Cat.pounce(); setTimeout(() => Cat.jump(), 500); }
+  else if (toy === 'box') { text = '钻进纸箱里，只露出一点耳朵'; Cat.setPose('sleep'); setTimeout(() => { if (Cat.pose === 'sleep') Cat.setPose('sit'); }, 2200); }
+  else { text = '玩具老鼠！悄悄靠近…猛地一扑'; Cat.pounce(); }
+  say(text);
+  burstAtCat('star', 10);
+  renderStats(); checkAch(); saveSoon();
+}
+
+function doCare(kind) {
+  if (Cat.sleeping && kind !== 'litter' && kind !== 'sleep') Cat.wake();
+  if (kind === 'brush') {
+    markAct('care'); S.counters.care++;
+    addStat('clean', 22); addStat('mood', 12); addBond(3); gainExp(8);
+    Sound.brush(); burstAtCat('sparkle', 8);
+    Cat.temp('happy', 1600);
+    say(pick(['梳得毛毛服服帖帖', '（舒服到快要睡着了）', '再梳一下尾巴尖～']));
+  } else if (kind === 'bath') {
+    markAct('care'); S.counters.care++;
+    addStat('clean', 48); addStat('mood', -6); addStat('energy', -10); addBond(1.5); gainExp(12);
+    Sound.water(); burstAtCat('water', 14);
+    Cat.temp('shake', 700);
+    say(pick(['呜…不要洗澡！', '（抖一抖，毛全是湿的）', '洗完要吹干哦']));
+  } else if (kind === 'litter') {
+    markAct('care'); S.counters.care++;
+    addStat('clean', 18); addBond(1); gainExp(6);
+    burstAtCat('soot', 6);
+    say(pick(['猫砂干净了，闻起来好多了', '（满意地检查了一圈）']));
+  } else if (kind === 'sleep') {
+    Cat.sleep(); S.stats.energy = clamp(S.stats.energy + 8, 0, 100);
+    say(pick(['晚安…', '（很快就睡着了）', '呼噜呼噜，睡得好香']));
+  }
+  renderStats(); checkAch(); saveSoon();
+}
+
+/* =====================================================================
+   主循环
+   ===================================================================== */
+let lastTick = Date.now();
+setInterval(() => {
+  const now = Date.now();
+  const dt = Math.min(120, (now - lastTick) / 1000);
+  lastTick = now;
+  if (!S) return;
+  S.playTime += dt;
+  const st = S.stats;
+  if (Cat.sleeping) {
+    st.energy = clamp(st.energy + dt * .10, 0, 100);
+    st.mood = clamp(st.mood + dt * .004, 0, 100);
+  } else {
+    st.energy = clamp(st.energy - dt * .0065, 1, 100);
+  }
+  st.full = clamp(st.full - dt * .016, 0, 100);
+  st.water = clamp(st.water - dt * .019, 0, 100);
+  st.clean = clamp(st.clean - dt * .006, 0, 100);
+  let mr = -.004;
+  if (st.full < 35) mr -= .010;
+  if (st.water < 35) mr -= .009;
+  if (st.clean < 35) mr -= .007;
+  if (Cat.sleeping) mr = .003;
+  st.mood = clamp(st.mood + dt * mr, 0, 100);
+  if (st.full < 12 || st.water < 12) st.health = clamp(st.health - dt * .005, 1, 100);
+  else if (st.full > 55 && st.water > 55 && st.clean > 45) st.health = clamp(st.health + dt * .0032, 0, 100);
+  if (st.health < 30 && st.full > 45 && st.water > 45) st.health = clamp(st.health + dt * .004, 0, 100);
+  addBond(dt * .0006);
+
+  updateEmotion();
+  renderStats();
+  if (!document.hidden) saveSoon();
+}, 1000);
+
+/* 自动眨眼 */
+setInterval(() => { if (!Cat.sleeping && !document.hidden) Cat.blink(); }, 4200);
+/* 随机抖耳朵 */
+setInterval(() => {
+  if (document.hidden || Cat.sleeping) return;
+  if (Math.random() < .55) Cat.twitch();
+}, 7000);
+
+/* =====================================================================
+   自主行为调度
+   ===================================================================== */
+let autoTimer = null;
+function scheduleAuto() {
+  clearTimeout(autoTimer);
+  const delay = rnd(2600, 6200) / Math.max(.4, S.settings.speed);
+  autoTimer = setTimeout(() => { autonomous(); scheduleAuto(); }, delay);
+}
+function autonomous() {
+  if (!S.settings.auto) return;
+  if (document.hidden) return;
+  if (Cat.sleeping) {
+    if (Math.random() < .3) Cat.blink();
+    return;
+  }
+  const st = S.stats;
+  const r = Math.random();
+  if (st.energy < 22) { Cat.sleep(); say('困到不行了…先睡一会'); return; }
+  if (st.full < 25 && r < .4) { say(pick(DLG.hungry)); Cat.host.classList.add('happy'); setTimeout(() => Cat.host.classList.remove('happy'), 2000); return; }
+  if (r < .28) {
+    Cat.walkTo(rnd(.18, .82), rnd(.62, .94), 70 + Math.random() * 60);
+  } else if (r < .38) {
+    Cat.stretch();
+  } else if (r < .46) {
+    Cat.temp('lick', 900);
+  } else if (r < .54) {
+    Cat.jump();
+  } else if (r < .62) {
+    Cat.twitch();
+  } else if (r < .70) {
+    Cat.roll();
+    say(pick(['躺平一下下…', '（翻出肚皮晒太阳）']), { small: true });
+  } else if (r < .80) {
+    if (Math.random() < .5) say(pick(DLG.idle[S.persona] || DLG.idle['活泼']), { small: true });
+  } else if (r < .88) {
+    say(pick(DLG.bored), { small: true });
+    addStat('mood', -1);
+  } else {
+    // 靠近鼠标 / 求关注
+    if (S.stats.bond > 45) {
+      Cat.walkTo(clamp(S.pos.x + rnd(-.2, .2), .18, .82), rnd(.62, posMaxY() - .04), 110);
+      setTimeout(() => say(pick(['你看我一眼嘛', '（用头蹭了蹭屏幕边缘）']), { small: true }), 700);
+    }
+  }
+}
+
+/* =====================================================================
+   稀有彩蛋
+   ===================================================================== */
+const EASTER = [
+  { id: 'butterfly', w: 1, run: () => { burstAtCat('star', 10); toast('🦋 一只蝴蝶飞过，猫咪盯了很久'); setTimeout(() => Cat.pounce(), 400); } },
+  { id: 'zoomies', w: 1, run: () => { toast('💨 猫咪突然开始疯狂跑圈（zoomies！）'); Cat.walkTo(rnd(.2, .3), rnd(.7, .9), 260); setTimeout(() => Cat.walkTo(rnd(.7, .85), rnd(.7, .9), 260), 700); setTimeout(() => Cat.walkTo(rnd(.3, .6), rnd(.7, .9), 260), 1400); } },
+  { id: 'hiccup', w: 1, run: () => { toast('😹 猫咪打了个嗝'); Cat.temp('shake', 500); Sound.pop(); } },
+  { id: 'gift', w: .6, run: () => { if (S.coins < 5000) { addCoins(12); toast('🎁 猫咪叼来 12 金币放在你脚边', 'gold'); burstAtCat('coin', 8); Sound.coin(); } } },
+  { id: 'star', w: .5, run: () => { toast('🌠 一颗流星划过，猫咪许了个愿'); burstAtCat('star', 18); } },
+  { id: 'keyboard', w: .5, run: () => { toast('⌨️ 猫咪踩到了键盘，打出一串乱码'); say('asdfghjk…喵'); } },
+  { id: 'sunbeam', w: .6, run: () => { toast('🌤️ 一束阳光落在猫咪身上，它眯起了眼'); Cat.temp('happy', 3000); } }
+];
+function maybeEaster() {
+  if (!S.settings.auto || document.hidden) return;
+  if (Math.random() > .022) return;
+  const pool = EASTER.filter(x => !S.easter[x.id] || Math.random() < .4);
+  if (!pool.length) return;
+  const e = pick(pool);
+  S.easter[e.id] = (S.easter[e.id] || 0) + 1;
+  e.run();
+  saveSoon();
+}
+setInterval(maybeEaster, 26000);
+
+/* =====================================================================
+   成就检查
+   ===================================================================== */
+function checkAch() {
+  const c = S.counters;
+  const cond = {
+    first: true,
+    lv5: S.level >= 5,
+    lv10: S.level >= 10,
+    bond50: S.stats.bond >= 50,
+    bond80: S.stats.bond >= 80,
+    feed50: c.feed >= 50,
+    pet100: c.pet >= 100,
+    play30: c.play >= 30,
+    rich: S.coins >= 1000,
+    alldecor: Object.keys(DECOR).every(k => S.decor[k]),
+    allacc: ['bow', 'scarf', 'hat', 'bell'].every(k => S.accs.includes(k)),
+    sign7: S.sign.streak >= 7,
+    mini10: c.mini >= 10,
+    nightowl: S.easter.night === true,
+    photo: !!S.photo
+  };
+  ACH_LIST.forEach(a => {
+    if (cond[a.id] && !S.achievements.includes(a.id)) {
+      S.achievements.push(a.id);
+      toast(`🏅 获得成就：${a.name}`, 'gold');
+      Sound.success();
+      addCoins(30);
+      pushMemory('🏅', '获得成就「' + a.name + '」');
+    }
+  });
+}
+
+/* =====================================================================
+   记忆 / 时间问候
+   ===================================================================== */
+function pushMemory(ico, text) {
+  S.memories.unshift({ ico, text, t: Date.now() });
+  if (S.memories.length > 40) S.memories.length = 40;
+}
+function hourNow() { return new Date().getHours(); }
+function timeSlot() {
+  const h = hourNow();
+  if (h < 5) return 'night';
+  if (h < 11) return 'morning';
+  if (h < 14) return 'noon';
+  if (h < 18) return 'afternoon';
+  if (h < 23) return 'evening';
+  return 'night';
+}
+function greet() {
+  const slot = timeSlot();
+  if (S.lastGreet === slot) return;
+  S.lastGreet = slot;
+  const map = {
+    morning: `早上好，${S.name}在这儿等你很久了`,
+    noon: '中午啦，先吃点东西吧',
+    afternoon: '下午了，来陪猫咪玩一会？',
+    evening: '天色暗了，猫咪往你身边挪了挪',
+    night: '夜深了，它还是想陪着你'
+  };
+  setTimeout(() => say(map[slot] || '喵～'), 800);
+  if (slot === 'night') S.easter.night = true;
+}
+</script>
+<script>
+/* =====================================================================
+   渲染：状态 / 顶栏 / 场景
+   ===================================================================== */
+const STAT_DEF = [
+  ['full', '饱食', '🍚', 'var(--c-full)'],
+  ['water', '水分', '💧', 'var(--c-water)'],
+  ['mood', '心情', '💗', 'var(--c-mood)'],
+  ['energy', '体力', '⚡', 'var(--c-energy)'],
+  ['clean', '清洁', '🧼', 'var(--c-clean)'],
+  ['health', '健康', '🩺', 'var(--c-health)']
+];
+function buildStats() {
+  const wrap = $('#statList');
+  wrap.innerHTML = STAT_DEF.map(([k, n, ic, col]) => `
+    <div class="stat-row" data-k="${k}">
+      <div class="stat-ico">${ic}</div>
+      <div class="stat-name">${n}</div>
+      <div class="bar"><div class="bar-fill" style="background:linear-gradient(90deg,${col},${col})"></div></div>
+      <div class="stat-val">0</div>
+    </div>`).join('');
+}
+function renderStats() {
+  if (!S) return;
+  STAT_DEF.forEach(([k]) => {
+    const row = $(`.stat-row[data-k="${k}"]`);
+    if (!row) return;
+    const v = Math.round(S.stats[k]);
+    const fill = $('.bar-fill', row);
+    fill.style.width = v + '%';
+    fill.classList.toggle('low', v < 25);
+    $('.stat-val', row).textContent = v;
+  });
+  const need = needExp(S.level);
+  $('#expBar').style.width = Math.min(100, S.exp / need * 100) + '%';
+  $('#expTxt').textContent = `${S.exp} / ${need}`;
+  $('#lvTxt').textContent = 'Lv.' + S.level;
+  $('#bondBar').style.width = S.stats.bond + '%';
+  $('#bondTxt').textContent = Math.round(S.stats.bond);
+  $('#bondStage').textContent = bondStage(S.stats.bond);
+  const st = S.stats;
+  let hint = '一切都好';
+  if (st.full < 30) hint = '有点饿了';
+  else if (st.water < 30) hint = '想喝水';
+  else if (st.energy < 25) hint = '困了';
+  else if (st.clean < 30) hint = '需要清洁';
+  else if (st.mood < 40) hint = '心情一般';
+  else if (st.health < 50) hint = '需要照顾';
+  $('#statHint').textContent = hint;
+}
+function renderCoins() {
+  $('#coinNum').textContent = S.coins;
+}
+function renderMoodTag() {
+  const m = MOODS[Cat.emotion] || MOODS.happy;
+  const el = $('#petMoodTag');
+  el.textContent = m.emo + ' ' + m.name;
+  el.className = 'tag ' + (m.cls || '');
+}
+function renderTopbar() {
+  $('#tbName').textContent = S.name;
+  $('#tbLevel').textContent = 'Lv.' + S.level;
+  $('#tbPersona').textContent = S.persona;
+  $('#petName').textContent = S.name;
+  $('#petPersona').textContent = S.persona;
+  const av = $('#petAvatar');
+  renderAvatar();
+  renderCoins();
+  renderMoodTag();
+}
+function renderAvatar() {
+  const wrap = $('.pet-avatar');
+  if (S.photo) {
+    wrap.innerHTML = `<img src="${S.photo}" alt="猫咪照片" style="width:100%;height:100%;object-fit:cover;">`;
+  } else {
+    wrap.innerHTML = `<svg class="mini-cat" viewBox="0 0 100 100">
+      <circle cx="50" cy="56" r="30" fill="#9A9CA4"/>
+      <path d="M24,34 L26,12 C27,7 33,8 40,16 L46,26 Z" fill="#9A9CA4"/>
+      <path d="M76,34 L74,12 C73,7 67,8 60,16 L54,26 Z" fill="#9A9CA4"/>
+      <circle cx="40" cy="54" r="7.5" fill="#FBBE3C"/><circle cx="40" cy="54" r="2.6" fill="#25222A"/>
+      <circle cx="60" cy="54" r="7.5" fill="#FBBE3C"/><circle cx="60" cy="54" r="2.6" fill="#25222A"/>
+      <path d="M47,66 Q50,63 53,66 Q50,71 47,66 Z" fill="#6B5F69"/>
+    </svg>`;
+  }
+}
+function renderInv() { /* 面板打开时会重新渲染 */ }
+function renderAll() {
+  if (!S) return;
+  renderTopbar();
+  renderStats();
+}
+
+/* 场景 */
+function applyRoom() {
+  const r = ROOMS[S.room] || ROOMS.bedroom;
+  const stage = $('#stage');
+  stage.style.background = r.bg;
+  $('#scene').innerHTML = `<div id="decorLayer"></div>` + r.deco;
+  const host = $('#catHost');
+  const dark = !!r.dark;
+  host.style.filter = dark
+    ? 'drop-shadow(0 10px 18px rgba(0,0,0,.45)) brightness(.94)'
+    : 'drop-shadow(0 10px 18px rgba(120,100,130,.22))';
+  document.body.classList.toggle('dark-room', dark);
+  renderDecorLayer();
+  if (FX.cx) FX.buildAmbient();
+  $('#glassHint').style.opacity = S.settings.showHint ? 1 : 0;
+  saveSoon();
+}
+const DECOR_POS = {
+  bed: { l: '24%', b: '10%', e: '🛏️' },
+  tower: { l: '76%', b: '18%', e: '🗼' },
+  bowl: { l: '38%', b: '8%', e: '🥣' },
+  water: { l: '60%', b: '8%', e: '💧' },
+  rug: { l: '50%', b: '6%', e: '🟫' },
+  plant: { l: '12%', b: '16%', e: '🪴' },
+  light: { l: '66%', b: '72%', e: '💡' },
+  frame: { l: '34%', b: '70%', e: '🖼️' }
+};
+function renderDecorLayer() {
+  const layer = $('#decorLayer');
+  if (!layer) return;
+  layer.innerHTML = Object.keys(DECOR).filter(k => S.decor[k]).map(k => {
+    const p = DECOR_POS[k];
+    const size = (k === 'rug' ? 46 : k === 'frame' ? 24 : 30);
+    return `<div class="deco" style="left:${p.l};bottom:${p.b};transform:translateX(-50%);font-size:${size}px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.18));opacity:.95">${p.e}</div>`;
+  }).join('');
+}
+
+/* 装扮（SVG 叠加） */
+const ACC_SVG = {
+  none: '',
+  bow: `<g transform="translate(288,74) rotate(14)">
+      <path d="M0,0 L-30,-16 L-30,16 Z" fill="#F58FA1"/>
+      <path d="M0,0 L30,-16 L30,16 Z" fill="#FFA9B8"/>
+      <circle cx="0" cy="0" r="8" fill="#FFD1DA"/>
+      <path d="M-6,6 L-16,34" stroke="#F58FA1" stroke-width="4" stroke-linecap="round"/>
+      <path d="M6,6 L16,34" stroke="#FFA9B8" stroke-width="4" stroke-linecap="round"/>
+    </g>`,
+  scarf: `<g>
+      <path d="M148,252 Q210,286 272,252 Q274,276 210,292 Q146,276 148,252 Z" fill="#F6A6A0"/>
+      <path d="M148,252 Q210,286 272,252" stroke="#E3918C" stroke-width="3" fill="none" opacity=".55"/>
+      <path d="M148,252 Q210,286 272,252" stroke="#FFD3CE" stroke-width="1.6" fill="none" opacity=".6" transform="translate(0,6)"/>
+      <path d="M266,278 q16,34 6,54 q-17,4 -22,-9 q-5,-25 2,-45 Z" fill="#F6A6A0"/>
+      <path d="M266,278 q16,34 6,54" stroke="#E3918C" stroke-width="2" fill="none" opacity=".5"/>
+    </g>`,
+  bell: `<g>
+      <path d="M150,254 Q210,286 270,254" stroke="#E8908A" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M150,254 Q210,286 270,254" stroke="#FFC9C4" stroke-width="3" fill="none" opacity=".5"/>
+      <circle cx="210" cy="284" r="13" fill="#F6C86B"/>
+      <circle cx="210" cy="284" r="13" fill="none" stroke="#D9A741" stroke-width="2"/>
+      <circle cx="210" cy="289" r="4" fill="#B98B2E"/>
+    </g>`
+};
+function renderAcc() {
+  const layer = $('#accLayer');
+  if (!layer) return;
+  layer.innerHTML = ACC_SVG[S.equipped] || '';
+}
+</script>
+<script>
+/* =====================================================================
+   弹窗系统
+   ===================================================================== */
+const Modal = {
+  stack: [],
+  open(title, sub, body, foot) {
+    $('#modalTitle').textContent = title;
+    $('#modalSub').textContent = sub || '';
+    $('#modalBody').innerHTML = body;
+    const f = $('#modalFoot');
+    if (foot) { f.innerHTML = foot; f.classList.remove('hidden'); }
+    else { f.innerHTML = ''; f.classList.add('hidden'); }
+    $('#mask').classList.add('on');
+    this.onOpen = true;
+  },
+  close() {
+    $('#mask').classList.remove('on');
+    if (typeof Game !== 'undefined' && Game.active) Game.stop();
+  }
+};
+function closeModal() { Modal.close(); }
+
+/* =====================================================================
+   面板：喂食
+   ===================================================================== */
+function panelFood() {
+  const items = Object.keys(FOODS).map(k => {
+    const f = FOODS[k], c = S.inv[k] || 0;
+    return `<div class="item ${c ? '' : 'disabled'}">
+      <div class="owned">x${c}</div>
+      <div class="emo">${f.emo}</div>
+      <div class="nm">${f.name}</div>
+      <div class="ds">${f.desc}</div>
+      <button class="price" ${c ? '' : 'disabled'} onclick="feedItem('${k}');openPanel('food')">${c ? '喂它吃' : '没有了'}</button>
+    </div>`;
+  }).join('');
+  const body = `<div class="grid">${items}</div>
+    <div class="task mt12" style="background:transparent;border:none;padding:0 2px">
+      <span class="tk">💧</span>
+      <div class="tn"><b>水碗</b><span>随时可以喝水，免费</span></div>
+      <button class="tbtn" onclick="drinkWater();openPanel('food')">喝水</button>
+    </div>
+    <div class="task" style="background:transparent;border:none;padding:0 2px">
+      <span class="tk">🛍️</span>
+      <div class="tn"><b>食物不够了？</b><span>商店可以用金币补充</span></div>
+      <button class="tbtn" onclick="openPanel('shop')">去商店</button>
+    </div>`;
+  Modal.open('喂食', `饱食度 ${Math.round(S.stats.full)} / 100`, body, `<button class="btn primary" onclick="closeModal()">完成</button>`);
+}
+
+/* =====================================================================
+   面板：道具
+   ===================================================================== */
+function panelToys() {
+  const items = Object.keys(TOYS).map(k => {
+    const t = TOYS[k], own = !!S.owned[k];
+    return `<div class="item ${own ? '' : 'disabled'}">
+      <div class="emo">${t.emo}</div>
+      <div class="nm">${t.name}</div>
+      <div class="ds">${t.desc}</div>
+      <button class="price" onclick="${own ? `useToy('${k}');closeModal()` : `openPanel('shop')`}">${own ? (S.favToy === k ? '★ 常用' : '拿出来玩') : '未拥有'}</button>
+    </div>`;
+  }).join('');
+  Modal.open('互动道具', '道具越常用，猫咪越熟悉', `<div class="grid">${items}</div>`,
+    `<button class="btn" onclick="openPanel('games')">玩小游戏</button><button class="btn primary" onclick="closeModal()">收起来</button>`);
+}
+
+/* =====================================================================
+   面板：护理
+   ===================================================================== */
+function panelCare() {
+  const rows = [
+    ['brush', '🪮', '梳毛', '顺着毛梳，清洁 +22，心情 +12'],
+    ['bath', '🛁', '洗澡', '清洁 +48，但猫猫不太乐意'],
+    ['litter', '🧹', '清理猫砂', '猫砂干净了，清洁 +18'],
+    ['sleep', '🌙', '哄睡', '进入睡眠，体力会慢慢恢复']
+  ].map(([k, e, n, d]) => `
+    <div class="task">
+      <span class="tk">${e}</span>
+      <div class="tn"><b>${n}</b><span>${d}</span></div>
+      <button class="tbtn" onclick="doCare('${k}');closeModal()">去做</button>
+    </div>`).join('');
+  Modal.open('日常护理', '保持干净和好心情', rows + `<p class="small muted" style="margin:12px 2px 0">小提示：猫咪很在意清洁度，长期脏兮兮会让心情变差。</p>`,
+    `<button class="btn primary" onclick="closeModal()">知道了</button>`);
+}
+
+/* =====================================================================
+   面板：场景 / 装扮
+   ===================================================================== */
+function panelRooms(tab) {
+  tab = tab || 'scene';
+  const tabs = `<div class="tabs">
+      <button class="${tab === 'scene' ? 'on' : ''}" onclick="openPanel('rooms','scene')">场景</button>
+      <button class="${tab === 'decor' ? 'on' : ''}" onclick="openPanel('rooms','decor')">家具</button>
+      <button class="${tab === 'acc' ? 'on' : ''}" onclick="openPanel('rooms','acc')">装扮</button>
+    </div>`;
+  let body = tabs;
+  if (tab === 'scene') {
+    body += `<div class="grid">` + Object.keys(ROOMS).map(k => {
+      const r = ROOMS[k];
+      return `<div class="item ${S.room === k ? 'equipped' : ''}" onclick="setRoom('${k}')">
+        <div class="emo">${r.emo}</div>
+        <div class="nm">${r.name}</div>
+        <div class="ds">${r.dark ? '安静的夜色' : '温暖的小角落'}</div>
+        <span class="price">${S.room === k ? '当前场景' : '切换'}</span>
+      </div>`;
+    }).join('') + `<div class="item ${S.settings ? '' : ''}" onclick="toggleDesktop(true)">
+        <div class="emo">🫥</div><div class="nm">透明桌宠</div>
+        <div class="ds">只留猫咪，无背景</div><span class="price">进入</span></div></div>`;
+  } else if (tab === 'decor') {
+    body += `<div class="grid">` + Object.keys(DECOR).map(k => {
+      const d = DECOR[k], own = !!S.decor[k];
+      return `<div class="item ${own ? 'equipped' : ''}">
+        <div class="emo">${d.emo}</div><div class="nm">${d.name}</div><div class="ds">${d.desc}</div>
+        <button class="price" onclick="${own ? `S.decor['${k}']=false;renderDecorLayer();saveState();openPanel('rooms','decor')` : `buyDecor('${k}')`}">${own ? '已摆放 · 收起' : '🪙 ' + d.price}</button>
+      </div>`;
+    }).join('') + `</div><p class="small muted mt8">家具会出现在场景里，随时可以收起。</p>`;
+  } else {
+    body += `<div class="grid">` + Object.keys(ACCS).map(k => {
+      const a = ACCS[k], own = k === 'none' || S.accs.includes(k);
+      return `<div class="item ${S.equipped === k ? 'equipped' : ''}">
+        <div class="emo">${a.emo}</div><div class="nm">${a.name}</div><div class="ds">${a.desc}</div>
+        <button class="price" onclick="${own ? `equipAcc('${k}')` : `buyAcc('${k}')`}">${own ? (S.equipped === k ? '正在戴' : '戴上') : '🪙 ' + a.price}</button>
+      </div>`;
+    }).join('') + `</div><p class="small muted mt8">装扮只影响外观点缀，不会改变猫咪本身的样子。</p>`;
+  }
+  Modal.open('房间与装扮', '给猫咪一个舒服的小空间', body, `<button class="btn primary" onclick="closeModal()">完成</button>`);
+}
+function setRoom(k) {
+  S.room = k;
+  applyRoom();
+  Sound.pop();
+  toast('🏠 换到了「' + ROOMS[k].name + '」');
+  pushMemory('🏠', '把房间换成了「' + ROOMS[k].name + '」');
+  openPanel('rooms', 'scene');
+  saveState();
+}
+function buyDecor(k) {
+  const d = DECOR[k];
+  if (S.coins < d.price) { toast('金币不够啦，玩小游戏可以赚金币'); Sound.error(); return; }
+  addCoins(-d.price); S.decor[k] = true;
+  Sound.coin(); toast('🪴 摆放了「' + d.name + '」');
+  renderDecorLayer(); checkAch(); saveState(); openPanel('rooms', 'decor');
+}
+function equipAcc(k) {
+  if (k !== 'none' && !S.accs.includes(k)) return;
+  S.equipped = k; renderAcc(); Sound.pop();
+  toast(k === 'none' ? '卸下了装扮' : '戴上了「' + ACCS[k].name + '」');
+  saveState(); openPanel('rooms', 'acc');
+}
+function buyAcc(k) {
+  const a = ACCS[k];
+  if (S.coins < a.price) { toast('金币不够啦'); Sound.error(); return; }
+  addCoins(-a.price); S.accs.push(k); S.equipped = k;
+  renderAcc(); Sound.success(); toast('🎀 买下了「' + a.name + '」'); checkAch(); saveState();
+  openPanel('rooms', 'acc');
+}
+
+/* =====================================================================
+   面板：商店
+   ===================================================================== */
+function panelShop(tab) {
+  tab = tab || 'food';
+  const tabs = `<div class="tabs">
+      <button class="${tab === 'food' ? 'on' : ''}" onclick="openPanel('shop','food')">食物</button>
+      <button class="${tab === 'toy' ? 'on' : ''}" onclick="openPanel('shop','toy')">玩具</button>
+      <button class="${tab === 'acc' ? 'on' : ''}" onclick="openPanel('shop','acc')">装扮</button>
+      <button class="${tab === 'decor' ? 'on' : ''}" onclick="openPanel('shop','decor')">家具</button>
+    </div>`;
+  let list = [];
+  if (tab === 'food') list = Object.keys(FOODS).map(k => ({ k, d: FOODS[k], type: 'food' }));
+  else if (tab === 'toy') list = Object.keys(TOYS).filter(k => TOYS[k].price > 0).map(k => ({ k, d: TOYS[k], type: 'toy' }));
+  else if (tab === 'acc') list = Object.keys(ACCS).filter(k => ACCS[k].price > 0).map(k => ({ k, d: ACCS[k], type: 'acc' }));
+  else list = Object.keys(DECOR).map(k => ({ k, d: DECOR[k], type: 'decor' }));
+
+  const items = list.map(({ k, d, type }) => {
+    const owned = (type === 'toy' && S.owned[k]) || (type === 'acc' && S.accs.includes(k)) || (type === 'decor' && S.decor[k]);
+    const cnt = type === 'food' ? (S.inv[k] || 0) : 0;
+    return `<div class="item ${owned ? 'equipped' : ''}">
+      ${cnt ? `<div class="owned">x${cnt}</div>` : ''}
+      <div class="emo">${d.emo || '🎁'}</div>
+      <div class="nm">${d.name}</div>
+      <div class="ds">${d.desc || '好玩又好看的小东西'}</div>
+      <button class="price" onclick="buyItem('${type}','${k}')">${owned ? '已拥有' : '🪙 ' + d.price}</button>
+    </div>`;
+  }).join('');
+  Modal.open('猫咪商店', '金币 ' + S.coins + ' · 全部为游戏内虚拟物品',
+    tabs + `<div class="grid">${items}</div>
+    <p class="small muted mt8">金币可以通过每日任务、签到和小游戏获得，不涉及任何真实付费。</p>`,
+    `<button class="btn" onclick="openPanel('games')">去赚金币</button><button class="btn primary" onclick="closeModal()">关闭</button>`);
+}
+function buyItem(type, k) {
+  const src = type === 'food' ? FOODS[k] : type === 'toy' ? TOYS[k] : type === 'acc' ? ACCS[k] : DECOR[k];
+  const price = src.price;
+  if (S.coins < price) { toast('金币不够，先玩个小游戏吧'); Sound.error(); return; }
+  addCoins(-price);
+  if (type === 'food') { S.inv[k] = (S.inv[k] || 0) + 1; toast('🍚 买了 1 份' + src.name); }
+  else if (type === 'toy') { S.owned[k] = true; toast('🎣 得到新玩具「' + src.name + '」'); }
+  else if (type === 'acc') { if (!S.accs.includes(k)) S.accs.push(k); toast('🎀 得到「' + src.name + '」'); }
+  else { S.decor[k] = true; renderDecorLayer(); toast('🏠 摆放了「' + src.name + '」'); }
+  Sound.coin(); checkAch(); saveState();
+  openPanel('shop', type);
+}
+</script>
+<script>
+/* =====================================================================
+   每日任务
+   ===================================================================== */
+const TASK_DEF = [
+  { id: 'pet', k: 'pet', ico: '🤍', name: '摸摸猫咪 6 次', target: 6, coin: 25, exp: 18 },
+  { id: 'feed', k: 'feed', ico: '🍚', name: '喂食 3 次', target: 3, coin: 30, exp: 20 },
+  { id: 'play', k: 'play', ico: '🎣', name: '陪它玩 2 次', target: 2, coin: 30, exp: 22 },
+  { id: 'care', k: 'care', ico: '🧼', name: '护理 2 次', target: 2, coin: 25, exp: 18 },
+  { id: 'mini', k: 'mini', ico: '🎮', name: '完成 1 次小游戏', target: 1, coin: 40, exp: 30 }
+];
+function ensureTasks() {
+  const day = new Date().toDateString();
+  if (S.tasks.day !== day) {
+    S.tasks.day = day;
+    S.tasks.base = {
+      pet: S.counters.pet, feed: S.counters.feed, play: S.counters.play,
+      care: S.counters.care, mini: S.counters.mini
+    };
+    S.tasks.claimed = {};
+    saveState();
+  }
+  if (!S.tasks.base) {
+    S.tasks.base = { pet: S.counters.pet, feed: S.counters.feed, play: S.counters.play, care: S.counters.care, mini: S.counters.mini };
+  }
+}
+function taskProg(t) {
+  return clamp((S.counters[t.k] || 0) - (S.tasks.base[t.k] || 0), 0, t.target);
+}
+function claimTask(id) {
+  const t = TASK_DEF.find(x => x.id === id);
+  if (!t || S.tasks.claimed[id]) return;
+  if (taskProg(t) < t.target) { toast('还没完成哦'); Sound.error(); return; }
+  S.tasks.claimed[id] = true;
+  addCoins(t.coin); gainExp(t.exp);
+  Sound.coin();
+  toast(`📋 任务完成，获得 ${t.coin} 金币`, 'gold');
+  updateBadge();
+  saveState();
+  openPanel('tasks');
+}
+function updateBadge() {
+  ensureTasks();
+  const done = TASK_DEF.filter(t => taskProg(t) >= t.target && !S.tasks.claimed[t.id]).length;
+  const b = $('#taskBadge');
+  b.textContent = done;
+  b.classList.toggle('hidden', done === 0);
+  document.querySelectorAll('.dock-btn[data-open="tasks"]').forEach(el => {});
+}
+
+/* =====================================================================
+   面板：任务 + 签到
+   ===================================================================== */
+function panelTasks() {
+  ensureTasks();
+  const rows = TASK_DEF.map(t => {
+    const p = taskProg(t), ok = p >= t.target, c = S.tasks.claimed[t.id];
+    return `<div class="task">
+      <span class="tk">${t.ico}</span>
+      <div class="tn"><b>${t.name}</b><span>进度 ${p}/${t.target} · 奖励 ${t.coin} 金币</span></div>
+      <div class="tbar"><i style="width:${p / t.target * 100}%"></i></div>
+      <button class="tbtn ${c ? 'claimed' : ok ? '' : 'done'}" onclick="claimTask('${t.id}')">${c ? '已领取' : ok ? '领取' : '进行中'}</button>
+    </div>`;
+  }).join('');
+  const sign = signHTML();
+  Modal.open('任务与签到', '每天都有新的小事可做', rows +
+    `<div class="card-title" style="margin-top:16px"><h3>每日签到</h3><span class="mini">连续 ${S.sign.streak} 天</span></div>${sign}`,
+    `<button class="btn primary" onclick="closeModal()">完成</button>`);
+}
+function signHTML() {
+  const today = new Date().toDateString();
+  const can = S.sign.last !== today;
+  const cyc = ((S.sign.streak || 0) % 7);
+  const R = [20, 30, 40, 50, 60, 80, 150];
+  const cells = R.map((r, i) => {
+    const got = !can ? i <= cyc - 1 : i < cyc;
+    return `<div class="sign-cell ${got ? 'got' : ''} ${i === cyc && can ? 'today' : ''}">
+      <span class="d">第${i + 1}天</span><span class="r">🪙</span><span>${r}</span></div>`;
+  }).join('');
+  return `<div class="sign-grid">${cells}</div>
+    <button class="btn ${can ? 'primary' : ''}" style="width:100%;margin-top:10px" onclick="doSign()" ${can ? '' : 'disabled'}>${can ? '签到领取今日奖励' : '今天已经签到过了'}</button>`;
+}
+function doSign() {
+  const today = new Date().toDateString();
+  if (S.sign.last === today) { toast('今天已经签到啦'); return; }
+  const yest = new Date(Date.now() - 86400000).toDateString();
+  S.sign.streak = (S.sign.last === yest) ? (S.sign.streak + 1) : 1;
+  S.sign.last = today;
+  S.sign.total++;
+  const R = [20, 30, 40, 50, 60, 80, 150];
+  const r = R[(S.sign.streak - 1) % 7];
+  addCoins(r); gainExp(20);
+  Sound.success();
+  burstAtCat('star', 14);
+  toast(`📅 签到成功，第 ${S.sign.streak} 天 · +${r} 金币`, 'gold');
+  pushMemory('📅', '连续签到第 ' + S.sign.streak + ' 天');
+  checkAch(); updateBadge(); saveState();
+  openPanel('tasks');
+}
+
+/* =====================================================================
+   面板：图鉴 / 成就 / 回忆
+   ===================================================================== */
+function panelAlbum(tab) {
+  tab = tab || 'ach';
+  const tabs = `<div class="tabs">
+      <button class="${tab === 'ach' ? 'on' : ''}" onclick="openPanel('album','ach')">成就</button>
+      <button class="${tab === 'mem' ? 'on' : ''}" onclick="openPanel('album','mem')">回忆</button>
+      <button class="${tab === 'col' ? 'on' : ''}" onclick="openPanel('album','col')">收藏</button>
+    </div>`;
+  let body = tabs;
+  if (tab === 'ach') {
+    body += ACH_LIST.map(a => {
+      const un = S.achievements.includes(a.id);
+      return `<div class="ach ${un ? '' : 'un'}">
+        <div class="aico">${a.ico}</div>
+        <div class="ab"><b>${a.name}${un ? ' ✓' : ''}</b><p>${a.desc}</p></div>
+      </div>`;
+    }).join('') + `<p class="small muted mt8">已解锁 ${S.achievements.length} / ${ACH_LIST.length}</p>`;
+  } else if (tab === 'mem') {
+    if (!S.memories.length) body += `<p class="small muted center" style="padding:30px 0">还没有回忆，去陪陪猫咪吧</p>`;
+    else body += S.memories.map(m => `<div class="ach"><div class="aico">${m.ico}</div><div class="ab"><b>${m.text}</b><p>${new Date(m.t).toLocaleString('zh-CN', { hour12: false })}</p></div></div>`).join('');
+  } else {
+    const sets = [
+      { n: '食物', emo: '🍱', keys: Object.keys(FOODS), has: k => true, got: k => (S.inv[k] || 0) > 0 || S.counters.feed > 0 },
+      { n: '玩具', emo: '🎣', keys: Object.keys(TOYS), got: k => !!S.owned[k] },
+      { n: '装扮', emo: '🎀', keys: ['bow', 'scarf', 'hat', 'bell'], got: k => S.accs.includes(k) },
+      { n: '家具', emo: '🪴', keys: Object.keys(DECOR), got: k => !!S.decor[k] },
+      { n: '场景', emo: '🏠', keys: Object.keys(ROOMS), got: k => (S.easter['room_' + k] || S.room === k) }
+    ];
+    body += sets.map(s => {
+      const got = s.keys.filter(s.got).length;
+      return `<div class="card-title" style="margin:14px 0 8px"><h3>${s.emo} ${s.n}</h3><span class="mini">${got}/${s.keys.length}</span></div>
+        <div class="grid">${s.keys.map(k => {
+          const d = FOODS[k] || TOYS[k] || ACCS[k] || DECOR[k] || ROOMS[k];
+          const g = s.got(k);
+          return `<div class="item" style="opacity:${g ? 1 : .45}">
+            <div class="emo">${g ? (d.emo || '❔') : '❔'}</div>
+            <div class="nm">${g ? d.name : '未解锁'}</div></div>`;
+        }).join('')}</div>`;
+    }).join('');
+    if (S.photo) body += `<div class="card-title" style="margin:16px 0 8px"><h3>📷 专属照片</h3><span class="mini">本地保存</span></div>
+      <img src="${S.photo}" style="width:100%;border-radius:16px;box-shadow:var(--shadow)">`;
+  }
+  Modal.open('猫咪图鉴', '记录你们一起的小事', body, `<button class="btn primary" onclick="closeModal()">关闭</button>`);
+}
+
+/* =====================================================================
+   面板：设置
+   ===================================================================== */
+function swRow(label, desc, key) {
+  const on = !!S.settings[key];
+  return `<div class="set-row">
+    <div class="lb"><b>${label}</b><span>${desc}</span></div>
+    <div class="switch ${on ? 'on' : ''}" onclick="toggleSetting('${key}',this)"><i></i></div>
+  </div>`;
+}
+function toggleSetting(key, el) {
+  S.settings[key] = !S.settings[key];
+  if (el) el.classList.toggle('on', S.settings[key]);
+  if (key === 'showHint') $('#glassHint').style.opacity = S.settings.showHint ? 1 : 0;
+  if (key === 'auto') scheduleAuto();
+  saveState();
+  Sound.pop();
+}
+function panelSettings() {
+  const theme = S.settings.theme;
+  const body = `
+    <div class="tabs"><button class="on">外观与偏好</button></div>
+    <div class="set-row">
+      <div class="lb"><b>主题</b><span>浅色治愈 / 深色夜间</span></div>
+      <div class="seg">
+        <button class="${theme === 'light' ? 'on' : ''}" onclick="setTheme('light')">浅色</button>
+        <button class="${theme === 'dark' ? 'on' : ''}" onclick="setTheme('dark')">深色</button>
+      </div>
+    </div>
+    ${swRow('猫咪自主行动', '猫咪自己玩耍、走动、发呆', 'auto')}
+    ${swRow('安静模式', '关闭音效，适合办公时', 'quiet')}
+    ${swRow('显示操作提示', '舞台上方的气泡提示', 'showHint')}
+    <div class="set-row">
+      <div class="lb"><b>音量</b><span>叫声、呼噜、金币音效</span></div>
+      <input type="range" min="0" max="1" step="0.05" value="${S.settings.volume}" oninput="setVol(this.value)">
+    </div>
+    <div class="set-row">
+      <div class="lb"><b>猫咪大小</b><span>缩放舞台上的猫咪</span></div>
+      <input type="range" min="0.7" max="1.4" step="0.05" value="${S.settings.scale}" oninput="setScale(this.value)">
+    </div>
+    <div class="set-row">
+      <div class="lb"><b>行动速度</b><span>走得快一点还是慢一点</span></div>
+      <div class="seg">
+        <button class="${S.settings.speed <= .8 ? 'on' : ''}" onclick="setSpeed(.7)">慢</button>
+        <button class="${Math.abs(S.settings.speed - 1) < .05 ? 'on' : ''}" onclick="setSpeed(1)">正常</button>
+        <button class="${S.settings.speed >= 1.2 ? 'on' : ''}" onclick="setSpeed(1.4)">活泼</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <div class="lb"><b>猫咪名字</b><span>${S.name} · 随时可以改</span></div>
+      <button class="btn" onclick="openPanel('rename')">改名</button>
+    </div>
+    <div class="set-row">
+      <div class="lb"><b>更换猫咪照片</b><span>上传本地照片，替换头像</span></div>
+      <label class="btn" style="cursor:pointer">选择图片
+        <input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(this)">
+      </label>
+    </div>
+    <div class="set-row">
+      <div class="lb"><b>全屏</b><span>沉浸式陪伴</span></div>
+      <button class="btn" onclick="toggleFullscreen()">切换全屏</button>
+    </div>
+    <div class="set-row">
+      <div class="lb"><b>数据</b><span>进度自动保存在本地</span></div>
+      <button class="btn" onclick="openPanel('reset')">清空重来</button>
+    </div>
+    <p class="small muted mt12">所有内容都在本地运行：不需要登录、没有后端、不消耗任何付费接口。进度通过浏览器本地存储保存。</p>`;
+  Modal.open('设置', '一切都只属于你和它', body, `<button class="btn primary" onclick="closeModal()">关闭</button>`);
+}
+function setTheme(t) {
+  S.settings.theme = t;
+  document.documentElement.setAttribute('data-theme', t);
+  $('#btnTheme').textContent = t === 'dark' ? '☀️' : '🌙';
+  saveState(); openPanel('settings');
+}
+function setVol(v) { S.settings.volume = parseFloat(v); saveState(); }
+function setScale(v) { S.settings.scale = parseFloat(v); Cat.size(); Cat.place(); saveState(); }
+function setSpeed(v) { S.settings.speed = v; scheduleAuto(); saveState(); openPanel('settings'); }
+function toggleFullscreen() {
+  const d = document;
+  if (!d.fullscreenElement) { (d.documentElement.requestFullscreen || function () { })?.call(d.documentElement); }
+  else d.exitFullscreen();
+}
+function panelRename() {
+  Modal.open('改个名字', '它会记住这个称呼', `
+    <div class="field"><label>猫咪名字（1-10 字）</label>
+      <input id="nameInput" maxlength="10" value="${S.name}" placeholder="比如 豆豆、煤球、小灰">
+    </div>
+    <div class="field"><label>性格倾向</label>
+      <div class="persona-grid" id="personaPick">
+        ${Object.keys(PERSONAS).map(k => `<div class="persona ${S.persona === k ? 'on' : ''}" data-p="${k}"><span class="e">${PERSONAS[k].emo}</span>${k}</div>`).join('')}
+      </div>
+    </div>`,
+    `<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveRename()">保存</button>`);
+  let picked = S.persona;
+  $$('#personaPick .persona').forEach(el => el.onclick = () => {
+    picked = el.dataset.p;
+    $$('#personaPick .persona').forEach(x => x.classList.toggle('on', x === el));
+  });
+  Modal.pickPersona = () => picked;
+}
+function saveRename() {
+  const v = ($('#nameInput').value || '').trim();
+  if (!v) { toast('名字不能为空'); return; }
+  S.name = v.slice(0, 10);
+  S.persona = Modal.pickPersona ? Modal.pickPersona() : S.persona;
+  renderTopbar(); saveState(); closeModal();
+  say('记住啦，我叫' + S.name);
+  toast('✎ 名字和性格已更新');
+}
+function panelReset() {
+  Modal.open('确定要清空吗？', '这会删除全部进度', `
+    <p class="small muted">猫咪、金币、等级、亲密度、成就、家具都会被重置。这个操作无法撤销。</p>`,
+    `<button class="btn" onclick="openPanel('settings')">再想想</button><button class="btn primary" onclick="hardReset()">确定清空</button>`);
+}
+function hardReset() {
+  localStorage.removeItem(KEY);
+  location.reload();
+}
+function uploadPhoto(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const size = 300;
+      const cv = document.createElement('canvas');
+      const k = Math.min(size / img.width, size / img.height);
+      cv.width = img.width * k; cv.height = img.height * k;
+      const c = cv.getContext('2d');
+      c.drawImage(img, 0, 0, cv.width, cv.height);
+      S.photo = cv.toDataURL('image/jpeg', .82);
+      renderAvatar(); checkAch(); saveState();
+      toast('📷 新照片已保存到本地');
+      pushMemory('📷', '换了一张新的猫咪照片');
+      closeModal();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+}
+
+/* =====================================================================
+   专注陪伴
+   ===================================================================== */
+function panelFocus() {
+  const left = S.focusUntil ? Math.max(0, Math.round((S.focusUntil - Date.now()) / 60000)) : 0;
+  const body = `<div class="welcome-art"><div class="big">📚</div>
+      <h3>${left > 0 ? '专注中，还剩 ' + left + ' 分钟' : '让猫咪安静地陪着你'}</h3>
+      <p>安静模式 · 暂停自主行动 · 不弹提示</p></div>
+    <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+      <button class="btn" onclick="startFocus(15)">15 分钟</button>
+      <button class="btn" onclick="startFocus(25)">25 分钟</button>
+      <button class="btn" onclick="startFocus(45)">45 分钟</button>
+    </div>
+    ${left > 0 ? `<button class="btn" style="width:100%;margin-top:10px" onclick="stopFocus()">结束专注</button>` : ''}`;
+  Modal.open('专注陪伴', '你们都在做自己的事', body, `<button class="btn primary" onclick="closeModal()">关闭</button>`);
+}
+let focusWas = null;
+function startFocus(min) {
+  S.focusUntil = Date.now() + min * 60000;
+  focusWas = { quiet: S.settings.quiet, auto: S.settings.auto };
+  S.settings.quiet = true; S.settings.auto = false;
+  Cat.stopWalk();
+  say('那我安静地趴在这里，不吵你');
+  toast('📚 专注模式已开启 ' + min + ' 分钟');
+  renderFocusPill();
+  saveState(); closeModal();
+}
+function stopFocus() {
+  S.focusUntil = 0;
+  renderFocusPill();
+  if (focusWas) { S.settings.quiet = focusWas.quiet; S.settings.auto = focusWas.auto; }
+  say('欢迎回来');
+  toast('专注结束，猫咪凑了过来');
+  saveState(); closeModal();
+}
+function renderFocusPill() {
+  const p = $('#focusPill'), l = $('#focusLeft');
+  if (!p) return;
+  if (!S.focusUntil || Date.now() > S.focusUntil) { p.classList.add('hidden'); return; }
+  p.classList.remove('hidden');
+  const left = Math.max(0, S.focusUntil - Date.now());
+  const m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
+  l.textContent = m + ':' + String(s).padStart(2, '0');
+}
+setInterval(renderFocusPill, 1000);
+setInterval(() => {
+  if (S && S.focusUntil && Date.now() > S.focusUntil) {
+    renderFocusPill();
+    S.focusUntil = 0;
+    if (focusWas) { S.settings.quiet = focusWas.quiet; S.settings.auto = focusWas.auto; }
+    toast('🎉 专注完成，猫咪来找你了', 'gold');
+    say('结束啦？那我陪你玩一会');
+    Sound.success(); saveState();
+  }
+}, 5000);
+</script>
+<script>
+/* =====================================================================
+   小游戏框架
+   ===================================================================== */
+const Game = {
+  active: false, raf: null, timers: [], name: '',
+  start(name) { this.stop(); this.name = name; this.active = true; },
+  stop() {
+    this.active = false;
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.raf = null;
+    this.timers.forEach(t => clearInterval(t));
+    this.timers = [];
+  },
+  loop(fn) {
+    const step = (t) => { if (!this.active) return; fn(t); this.raf = requestAnimationFrame(step); };
+    this.raf = requestAnimationFrame(step);
+  },
+  every(ms, fn) {
+    const id = setInterval(() => { if (!this.active) { clearInterval(id); return; } fn(); }, ms);
+    this.timers.push(id); return id;
+  }
+};
+function rewardGame(coins, exp, desc) {
+  S.counters.mini++;
+  addCoins(coins); gainExp(exp); addStat('mood', 10);
+  toast(`🎮 ${desc} · +${coins} 金币`, 'gold');
+  checkAch(); updateBadge(); saveState();
+}
+function cvPos(cv, e) {
+  const r = cv.getBoundingClientRect();
+  const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  const cy = e.touches ? e.touches[0].clientY : e.clientY;
+  return { x: (cx - r.left) * (cv.width / r.width), y: (cy - r.top) * (cv.height / r.height) };
+}
+function gameShell(title, sub, w, h) {
+  Modal.open(title, sub, `<div class="game-wrap">
+      <div class="game-hud">
+        <span>得分 <span class="k" id="gScore">0</span></span>
+        <span id="gExtra"></span>
+      </div>
+      <div class="game-board"><canvas id="gameCanvas" width="${w}" height="${h}" style="width:100%;max-width:${w}px"></canvas></div>
+      <div class="game-msg" id="gMsg">准备好了吗？</div>
+      <button class="btn" id="gStart">开始游戏</button>
+    </div>`, `<button class="btn" onclick="closeModal()">退出</button>`);
+}
+
+/* =====================================================================
+   面板：小游戏
+   ===================================================================== */
+function panelGames() {
+  const gs = [
+    ['catch', '🐟', '接住小鱼干', '移动篮子接住掉落的小鱼干'],
+    ['wand', '🎣', '逗猫棒挑战', '在合适的时机拍下去'],
+    ['laser', '🔴', '激光笔追逐', '红点乱跑，快戳中它'],
+    ['memory', '🃏', '记忆翻牌', '翻开两张一样的牌'],
+    ['find', '🔍', '寻找小鱼干', '在纸箱里找出藏起来的鱼'],
+    ['rps', '✊', '猫咪猜拳', '和猫咪石头剪刀布'],
+    ['yarn', '🧶', '毛线球投掷', '把毛线球甩向目标']
+  ];
+  const body = `<div class="grid">` + gs.map(([id, e, n, d]) =>
+    `<div class="item" onclick="startGame('${id}')"><div class="emo">${e}</div><div class="nm">${n}</div><div class="ds">${d}</div><span class="price">开始</span></div>`
+  ).join('') + `</div>
+    <p class="small muted mt8">小游戏奖励金币和成长经验，也可以提升猫咪的心情。</p>`;
+  Modal.open('小游戏', '赢了会有金币奖励', body, `<button class="btn primary" onclick="closeModal()">关闭</button>`);
+}
+function startGame(id) {
+  if (id === 'catch') gameCatch();
+  else if (id === 'wand') gameWand();
+  else if (id === 'laser') gameLaser();
+  else if (id === 'memory') gameMemory();
+  else if (id === 'find') gameFind();
+  else if (id === 'rps') gameRps();
+  else if (id === 'yarn') gameYarn();
+}
+
+/* =====================================================================
+   1. 接住小鱼干
+   ===================================================================== */
+function gameCatch() {
+  gameShell('接住小鱼干', '左右移动篮子，接住掉落的鱼', 360, 420);
+  const cv = $('#gameCanvas'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  let basket = W / 2, score = 0, fish = [], time = 30, last = performance.now(), spawn = 0, over = false, paid = false;
+  const move = (e) => { const p = cvPos(cv, e); basket = clamp(p.x, 34, W - 34); };
+  cv.addEventListener('mousemove', move);
+  cv.addEventListener('touchmove', (e) => { e.preventDefault(); move(e); }, { passive: false });
+  cv.addEventListener('touchstart', (e) => { e.preventDefault(); move(e); }, { passive: false });
+
+  $('#gStart').onclick = () => {
+    $('#gStart').style.display = 'none';
+    Game.start('catch');
+    $('#gMsg').textContent = '接住越多越好！';
+    last = performance.now();
+    Game.every(1000, () => {
+      time--;
+      $('#gExtra').innerHTML = '剩余 <span class="k">' + Math.max(0, time) + '</span>s';
+      if (time <= 0) endGame();
+    });
+    Game.loop((now) => {
+      const dt = Math.min(40, now - last) / 1000; last = now;
+      spawn -= dt;
+      if (spawn <= 0) { spawn = rnd(.55, .95); fish.push({ x: rnd(24, W - 24), y: -14, v: rnd(70, 130), r: 11, rot: rnd(-.4, .4) }); }
+      ctx.clearRect(0, 0, W, H);
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#FFF6E9'); g.addColorStop(1, '#FFE3E9');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      fish.forEach(f => { f.y += f.v * dt; f.rot += dt; });
+      fish = fish.filter(f => {
+        if (f.y > H - 46 && f.y < H - 10 && Math.abs(f.x - basket) < 42) { score++; $('#gScore').textContent = score; Sound.pop(); return false; }
+        return f.y < H + 20;
+      });
+      fish.forEach(f => {
+        ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
+        ctx.font = '22px serif'; ctx.textAlign = 'center'; ctx.fillText('🐟', 0, 0); ctx.restore();
+      });
+      // 篮子
+      ctx.save(); ctx.translate(basket, H - 26);
+      ctx.fillStyle = '#C99A6E'; ctx.beginPath(); ctx.ellipse(0, 0, 40, 12, 0, 0, 6.3); ctx.fill();
+      ctx.fillStyle = '#B8875A'; ctx.beginPath(); ctx.ellipse(0, -4, 40, 12, 0, 0, 6.3); ctx.fill();
+      ctx.strokeStyle = '#D9B489'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, -12, 40, 11, 0, Math.PI, 0); ctx.stroke();
+      ctx.restore();
+      if (!Game.active) return;
+    });
+  };
+  function endGame() {
+    if (over) return; over = true;
+    Game.stop();
+    const coins = score * 2;
+    $('#gMsg').innerHTML = `接住了 <b>${score}</b> 条小鱼干！`;
+    const b = document.createElement('button');
+    b.className = 'btn primary'; b.textContent = `领取 ${coins} 金币`;
+    b.onclick = () => { if (paid) return; paid = true; rewardGame(coins, 20, '接鱼达人'); b.disabled = true; b.textContent = '已领取 ✓'; };
+    $('#gStart').replaceWith(b);
+  }
+}
+
+/* =====================================================================
+   2. 逗猫棒挑战
+   ===================================================================== */
+function gameWand() {
+  gameShell('逗猫棒挑战', '指针进入绿色区域时点击', 360, 220);
+  const cv = $('#gameCanvas'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  let x = 0, dir = 1, speed = 3.2, tries = 0, maxTries = 10, score = 0, over = false, paid = false, zoneW = 78, playing = false;
+  const zoneX = () => (W - zoneW) / 2;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#FFF7EC'); g.addColorStop(1, '#F4E9FF');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // 猫爪
+    ctx.fillStyle = 'rgba(150,140,165,.12)';
+    ctx.beginPath(); ctx.arc(W / 2, H / 2, 96, 0, 6.3); ctx.fill();
+    // 轨道
+    const by = H / 2 + 40;
+    ctx.fillStyle = 'rgba(120,100,130,.16)';
+    ctx.beginPath(); ctx.roundRect(20, by - 8, W - 40, 16, 8); ctx.fill();
+    // 目标区
+    ctx.fillStyle = 'rgba(143,211,196,.55)';
+    ctx.beginPath(); ctx.roundRect(zoneX(), by - 12, zoneW, 24, 10); ctx.fill();
+    ctx.strokeStyle = '#6FBFAC'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(zoneX(), by - 12, zoneW, 24, 10); ctx.stroke();
+    // 指针
+    ctx.fillStyle = '#F58FA1';
+    ctx.beginPath(); ctx.roundRect(x, by - 30, 10, 60, 5); ctx.fill();
+    ctx.font = '20px serif'; ctx.textAlign = 'center'; ctx.fillText('🎣', x + 5, by - 42);
+    // 猫
+    ctx.font = '44px serif'; ctx.fillText('🐱', W / 2, H / 2 - 8);
+    ctx.font = '12px sans-serif'; ctx.fillStyle = '#8A8093';
+    ctx.fillText(`第 ${Math.min(tries + 1, maxTries)} / ${maxTries} 次`, W / 2, 24);
+  }
+  function hit() {
+    if (!playing || over) return;
+    const center = x + 5;
+    const ok = center >= zoneX() && center <= zoneX() + zoneW;
+    tries++;
+    if (ok) { score++; Sound.coin(); } else { Sound.error(); }
+    $('#gScore').textContent = score;
+    zoneW = Math.max(34, zoneW - 4);
+    speed += .45;
+    if (tries >= maxTries) endGame();
+    draw();
+  }
+  cv.addEventListener('pointerdown', hit);
+  $('#gStart').onclick = () => {
+    $('#gStart').style.display = 'none';
+    playing = true; Game.start('wand');
+    $('#gMsg').textContent = '绿色区域里点击！';
+    last = performance.now();
+    Game.loop(() => {
+      x += dir * speed;
+      if (x > W - 24) { x = W - 24; dir = -1; }
+      if (x < 12) { x = 12; dir = 1; }
+      draw();
+    });
+  };
+  let last = performance.now();
+  function endGame() {
+    if (over) return; over = true; playing = false;
+    Game.stop();
+    const coins = score * 4;
+    $('#gMsg').innerHTML = `命中 <b>${score}</b> / ${maxTries} 次`;
+    const b = document.createElement('button');
+    b.className = 'btn primary'; b.textContent = `领取 ${coins} 金币`;
+    b.onclick = () => { if (paid) return; paid = true; rewardGame(coins, 22, '逗猫高手'); b.disabled = true; b.textContent = '已领取 ✓'; };
+    $('#gStart').replaceWith(b);
+  }
+  draw();
+}
+
+/* =====================================================================
+   3. 激光笔追逐
+   ===================================================================== */
+function gameLaser() {
+  gameShell('激光笔追逐', '在 25 秒内尽可能多地戳中红点', 360, 300);
+  const cv = $('#gameCanvas'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  let dot = { x: W / 2, y: H / 2, vx: 180, vy: 140, r: 16 };
+  let score = 0, time = 25, over = false, paid = false, playing = false;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#FFF7EC'); g.addColorStop(1, '#FFE6EC');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.font = '30px serif'; ctx.textAlign = 'center'; ctx.fillText('🐾', 40, H - 20);
+    ctx.fillText('🐾', W - 40, H - 20);
+    const rg = ctx.createRadialGradient(dot.x, dot.y, 0, dot.x, dot.y, dot.r * 2.6);
+    rg.addColorStop(0, 'rgba(255,80,110,.95)');
+    rg.addColorStop(.35, 'rgba(255,60,90,.5)');
+    rg.addColorStop(1, 'rgba(255,60,90,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(dot.x, dot.y, dot.r * 2.6, 0, 6.3); ctx.fill();
+    ctx.fillStyle = '#FF3B5C'; ctx.beginPath(); ctx.arc(dot.x, dot.y, dot.r * .55, 0, 6.3); ctx.fill();
+  }
+  function tap(e) {
+    if (!playing || over) return;
+    const p = cvPos(cv, e);
+    if (Math.hypot(p.x - dot.x, p.y - dot.y) < dot.r * 1.5) {
+      score++; $('#gScore').textContent = score;
+      Sound.pop();
+      dot.vx = rnd(-260, 260) || 180; dot.vy = rnd(-220, 220) || 160;
+    }
+  }
+  cv.addEventListener('pointerdown', tap);
+  let last = performance.now();
+  $('#gStart').onclick = () => {
+    $('#gStart').style.display = 'none';
+    playing = true; Game.start('laser');
+    last = performance.now();
+    $('#gMsg').textContent = '戳它！';
+    Game.every(1000, () => {
+      time--;
+      $('#gExtra').innerHTML = '剩余 <span class="k">' + Math.max(0, time) + '</span>s';
+      if (time <= 0) end();
+    });
+    Game.loop((now) => {
+      const dt = Math.min(40, now - last) / 1000; last = now;
+      dot.x += dot.vx * dt; dot.y += dot.vy * dt;
+      if (dot.x < dot.r) { dot.x = dot.r; dot.vx *= -1; }
+      if (dot.x > W - dot.r) { dot.x = W - dot.r; dot.vx *= -1; }
+      if (dot.y < dot.r) { dot.y = dot.r; dot.vy *= -1; }
+      if (dot.y > H - dot.r) { dot.y = H - dot.r; dot.vy *= -1; }
+      draw();
+    });
+    draw();
+  };
+  function end() {
+    if (over) return; over = true; playing = false;
+    Game.stop();
+    const coins = score * 3;
+    $('#gMsg').innerHTML = `戳中了 <b>${score}</b> 次红点`;
+    const b = document.createElement('button');
+    b.className = 'btn primary'; b.textContent = `领取 ${coins} 金币`;
+    b.onclick = () => { if (paid) return; paid = true; rewardGame(coins, 18, '抓光点'); b.disabled = true; b.textContent = '已领取 ✓'; };
+    $('#gStart').replaceWith(b);
+  }
+  draw();
+}
+</script>
+<script>
+/* =====================================================================
+   4. 记忆翻牌
+   ===================================================================== */
+function gameMemory() {
+  const syms = ['🐟', '🥫', '🧶', '🎣', '🔴', '📦', '🐭', '💡'];
+  let deck = [...syms, ...syms].map(s => s).sort(() => Math.random() - .5);
+  let open = [], matched = 0, moves = 0, lock = false, paid = false;
+  const grid = `<div class="mem-grid" id="memGrid" style="grid-template-columns:repeat(4,auto)">
+    ${deck.map((s, i) => `<div class="mem-card" data-i="${i}" data-s="${s}">?</div>`).join('')}
+  </div>`;
+  Modal.open('记忆翻牌', '翻开两张一样的牌', `<div class="game-wrap">
+    <div class="game-hud"><span>配对 <span class="k" id="gScore">0</span>/8</span><span>步数 <span class="k" id="gMoves">0</span></span></div>
+    ${grid}<div class="game-msg" id="gMsg">点一张，再点一张</div></div>`,
+    `<button class="btn primary" onclick="closeModal()">退出</button>`);
+  const g = $('#memGrid');
+  g.addEventListener('click', (e) => {
+    const c = e.target.closest('.mem-card');
+    if (!c || lock) return;
+    const i = +c.dataset.i;
+    if (c.classList.contains('matched') || c.classList.contains('flip')) return;
+    c.classList.add('flip'); c.textContent = c.dataset.s;
+    open.push({ i, c });
+    Sound.blip();
+    if (open.length === 2) {
+      moves++; $('#gMoves').textContent = moves;
+      const [a, b] = open;
+      if (a.c.dataset.s === b.c.dataset.s) {
+        setTimeout(() => {
+          a.c.classList.add('matched'); b.c.classList.add('matched');
+          matched++; $('#gScore').textContent = matched;
+          Sound.coin(); open = [];
+          if (matched === 8) {
+            const coins = Math.max(30, 120 - moves * 6);
+            $('#gMsg').innerHTML = `全部配对完成！用了 <b>${moves}</b> 步`;
+            rewardGame(coins, 30, '记忆力不错');
+            paid = true;
+            const btn = document.createElement('button');
+            btn.className = 'btn primary'; btn.textContent = '再玩一次';
+            btn.onclick = () => gameMemory();
+            $('#modalBody').appendChild(btn);
+          }
+        }, 380);
+      } else {
+        lock = true;
+        setTimeout(() => {
+          a.c.classList.remove('flip'); a.c.textContent = '?';
+          b.c.classList.remove('flip'); b.c.textContent = '?';
+          open = []; lock = false;
+        }, 750);
+      }
+    }
+  });
+}
+
+/* =====================================================================
+   5. 寻找小鱼干
+   ===================================================================== */
+function gameFind() {
+  let total = 3, found = 0, tries = 6, paid = false;
+  const fishIdx = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort(() => Math.random() - .5).slice(0, total);
+  const boxes = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+    ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<div class="mem-card" data-f="${i}" style="width:auto;height:84px;font-size:30px">📦</div>`).join('')}
+  </div>`;
+  Modal.open('寻找小鱼干', '6 次机会，找出 3 条藏起来的小鱼干', `<div class="game-wrap">
+    <div class="game-hud"><span>找到 <span class="k" id="gScore">0</span>/3</span><span>机会 <span class="k" id="gMoves">6</span></span></div>
+    <div id="findWrap">${boxes}</div><div class="game-msg" id="gMsg">点开纸箱看看</div></div>`,
+    `<button class="btn primary" onclick="closeModal()">退出</button>`);
+  const wrap = $('#findWrap');
+  wrap.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-f]');
+    if (!c || paid) return;
+    if (c.classList.contains('matched')) return;
+    const i = +c.dataset.f;
+    tries--; $('#gMoves').textContent = tries;
+    if (fishIdx.includes(i)) {
+      c.textContent = '🐟'; c.classList.add('matched'); found++;
+      $('#gScore').textContent = found; Sound.coin();
+      if (found === total) finish();
+    } else {
+      c.textContent = '🧻'; c.style.opacity = .55;
+      Sound.error();
+      $('#gMsg').textContent = '这里只有一团毛线…';
+      if (tries <= 0) finish();
+    }
+  });
+  function finish() {
+    paid = true;
+    const coins = found * 15 + (tries > 0 ? 20 : 0);
+    setTimeout(() => {
+      $('#gMsg').innerHTML = found === total ? '全部找到了！猫咪兴奋地叫了一声' : `找到了 <b>${found}</b> 条小鱼干`;
+      rewardGame(coins, 20, '寻宝小能手');
+      const b = document.createElement('button');
+      b.className = 'btn primary'; b.textContent = '再玩一次'; b.onclick = () => gameFind();
+      $('#modalBody').appendChild(b);
+    }, 600);
+  }
+}
+
+/* =====================================================================
+   6. 猫咪猜拳
+   ===================================================================== */
+function gameRps() {
+  let round = 0, win = 0, lose = 0, paid = false;
+  const R = ['✊', '✋', '✌️'], NAME = ['石头', '布', '剪刀'];
+  Modal.open('猫咪猜拳', '五局三胜，猫会认真思考的', `<div class="game-wrap">
+    <div class="game-hud"><span>你 <span class="k" id="gScore">0</span></span><span>猫 <span class="k" id="gMoves">0</span></span><span>第 <span class="k" id="gRound">1</span>/5 局</span></div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:22px;padding:10px 0">
+      <div style="text-align:center"><div style="font-size:46px" id="rpsCat">🐱</div><div class="small muted">猫咪</div></div>
+      <div style="font-size:18px;color:var(--muted)">VS</div>
+      <div style="text-align:center"><div style="font-size:46px" id="rpsYou">❔</div><div class="small muted">你</div></div>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+      ${R.map((r, i) => `<button class="btn" style="font-size:26px;padding:14px" onclick="rpsPlay(${i})">${r}</button>`).join('')}
+    </div>
+    <div class="game-msg" id="gMsg">出拳吧</div></div>`,
+    `<button class="btn primary" onclick="closeModal()">退出</button>`);
+  window.rpsPlay = (mine) => {
+    if (paid) return;
+    const cat = Math.floor(Math.random() * 3);
+    $('#rpsCat').textContent = R[cat];
+    $('#rpsYou').textContent = R[mine];
+    round++;
+    if (mine === cat) { $('#gMsg').textContent = '平局！' }
+    else if ((mine + 2) % 3 === cat) { win++; $('#gScore').textContent = win; $('#gMsg').textContent = '你赢了！'; Sound.success(); }
+    else { lose++; $('#gMoves').textContent = lose; $('#gMsg').textContent = '猫咪赢了，尾巴得意地甩了一下'; Sound.error(); }
+    $('#gRound').textContent = Math.min(5, round + 1);
+    if (round >= 5) {
+      paid = true;
+      const coins = win * 25 + (win > lose ? 30 : 0);
+      const msg = win > lose ? '你赢了整局！' : win === lose ? '打成平手' : '猫咪略胜一筹';
+      $('#gMsg').innerHTML = msg + ` · 你 ${win} : ${lose} 猫`;
+      rewardGame(coins, 20, '猜拳对战');
+      const b = document.createElement('button');
+      b.className = 'btn primary'; b.textContent = '再来一局'; b.onclick = () => gameRps();
+      $('#modalBody').querySelector('.game-wrap').appendChild(b);
+    }
+  };
+}
+
+/* =====================================================================
+   7. 毛线球投掷
+   ===================================================================== */
+function gameYarn() {
+  gameShell('毛线球投掷', '点击方向，把毛线球甩向目标', 360, 320);
+  const cv = $('#gameCanvas'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  let ball = null, targets = [], score = 0, shots = 6, over = false, paid = false, playing = false;
+  function setup() {
+    ball = { x: W / 2, y: H - 44, vx: 0, vy: 0, r: 15 };
+    targets = [
+      { x: 70, y: 200 }, { x: 180, y: 150 }, { x: 290, y: 200 },
+      { x: 120, y: 80 }, { x: 250, y: 80 }
+    ].map(t => ({ ...t, hit: false }));
+    score = 0; shots = 6; over = false; paid = false;
+    $('#gScore').textContent = '0';
+    $('#gExtra').innerHTML = '剩余 <span class="k" id="gShots">6</span> 球';
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#FFF7EC'); g.addColorStop(1, '#F0E6FF');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    targets.forEach(t => {
+      ctx.fillStyle = t.hit ? 'rgba(143,211,196,.45)' : 'rgba(245,143,161,.18)';
+      ctx.beginPath(); ctx.arc(t.x, t.y, 30, 0, 6.3); ctx.fill();
+      ctx.strokeStyle = t.hit ? '#6FBFAC' : '#E9A9B6'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(t.x, t.y, 30, 0, 6.3); ctx.stroke();
+      ctx.font = '24px serif'; ctx.textAlign = 'center'; ctx.fillText(t.hit ? '✅' : '🎯', t.x, t.y + 8);
+    });
+    if (ball) {
+      ctx.save(); ctx.translate(ball.x, ball.y);
+      ctx.fillStyle = '#F58FA1'; ctx.beginPath(); ctx.arc(0, 0, ball.r, 0, 6.3); ctx.fill();
+      ctx.strokeStyle = '#F7B6C3'; ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath(); ctx.ellipse(0, 0, ball.r - 2, (ball.r - 2) / (i + 1), i * .7, 0, 6.3); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.font = '24px serif'; ctx.fillStyle = 'rgba(150,140,165,.5)';
+    ctx.fillText('🐱', W / 2, H - 12);
+  }
+  function fire(e) {
+    if (!playing || over || !ball) return;
+    if (shots <= 0) return;
+    const p = cvPos(cv, e);
+    const dx = p.x - ball.x, dy = p.y - ball.y;
+    const d = Math.max(30, Math.hypot(dx, dy));
+    const power = clamp(d * 1.6, 120, 420);
+    ball.vx = dx / d * power; ball.vy = dy / d * power;
+    shots--;
+    const s = $('#gShots'); if (s) s.textContent = shots;
+    Sound.pop();
+  }
+  cv.addEventListener('pointerdown', fire);
+  $('#gStart').onclick = () => {
+    $('#gStart').style.display = 'none';
+    setup(); playing = true; Game.start('yarn');
+    let last = performance.now();
+    Game.loop((now) => {
+      const dt = Math.min(40, now - last) / 1000; last = now;
+      if (ball) {
+        ball.vy += 220 * dt;
+        ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+        ball.vx *= .992; ball.vy *= .992;
+        if (ball.x < ball.r) { ball.x = ball.r; ball.vx *= -.7; }
+        if (ball.x > W - ball.r) { ball.x = W - ball.r; ball.vx *= -.7; }
+        if (ball.y > H - ball.r) { ball.y = H - ball.r; ball.vy *= -.55; ball.vx *= .8; }
+        if (ball.y < ball.r) { ball.y = ball.r; ball.vy *= -.6; }
+        targets.forEach(t => {
+          if (!t.hit && Math.hypot(t.x - ball.x, t.y - ball.y) < 32) {
+            t.hit = true; score++; Sound.coin();
+            $('#gScore').textContent = score;
+          }
+        });
+        if (score >= 5) end();
+        if (shots <= 0 && Math.abs(ball.vx) + Math.abs(ball.vy) < 40) end();
+      }
+      draw();
+    });
+    draw();
+  };
+  function end() {
+    if (over) return; over = true; playing = false;
+    Game.stop();
+    const coins = score * 12;
+    $('#gMsg').innerHTML = `击中 <b>${score}</b> / 5 个目标`;
+    const b = document.createElement('button');
+    b.className = 'btn primary'; b.textContent = `领取 ${coins} 金币`;
+    b.onclick = () => { if (paid) return; paid = true; rewardGame(coins, 22, '毛线球大师'); b.disabled = true; b.textContent = '已领取 ✓'; };
+    $('#gStart').replaceWith(b);
+  }
+  setup(); draw();
+}
+</script>
+<script>
+/* =====================================================================
+   面板路由
+   ===================================================================== */
+const PANELS = {
+  food: panelFood, toys: panelToys, care: panelCare, rooms: panelRooms,
+  games: panelGames, shop: panelShop, tasks: panelTasks, album: panelAlbum,
+  settings: panelSettings, focus: panelFocus, rename: panelRename, reset: panelReset
+};
+function openPanel(name, arg) {
+  const fn = PANELS[name];
+  if (!fn) return;
+  Sound.blip();
+  fn(arg);
+}
+
+/* =====================================================================
+   桌宠模式
+   ===================================================================== */
+function toggleDesktop(on) {
+  const enable = typeof on === 'boolean' ? on : !document.body.classList.contains('desktop-mode');
+  document.body.classList.toggle('desktop-mode', enable);
+  S.settings.desktop = enable;
+  $('#deskTip').classList.toggle('hidden', !enable);
+  $('#btnDesktop').style.background = enable ? 'linear-gradient(135deg,var(--brand2),var(--brand))' : '';
+  setTimeout(() => { Cat.size(); Cat.place(); }, 60);
+  if (enable) {
+    if (S.pos.y > .82) { S.pos.y = .8; }
+    S.pos.x = clamp(S.pos.x, .15, .85);
+    Cat.size(); Cat.place();
+    toast('🖥️ 桌宠模式：只留下猫咪');
+    say('这里空间好大');
+  }
+  saveState();
+}
+
+/* =====================================================================
+   猫咪交互
+   ===================================================================== */
+let dragState = null;
+function catPartFromEvent(e) {
+  const r = $('#catHost').getBoundingClientRect();
+  const k = (e.clientY - r.top) / r.height;
+  if (k < .46) return 'head';
+  if (k < .76) return 'back';
+  return 'belly';
+}
+function bindCat() {
+  const host = $('#catHost');
+  const stage = $('#stage');
+
+  host.addEventListener('pointerdown', (e) => {
+    if (e.button === 2) return;
+    Sound.ready();
+    dragState = { x: e.clientX, y: e.clientY, moved: false, t: Date.now(), start: { x: S.pos.x, y: S.pos.y } };
+    host.setPointerCapture(e.pointerId);
+    Cat.stopWalk();
+    host.classList.remove('idle');
+  });
+
+  host.addEventListener('pointermove', (e) => {
+    if (!dragState) return;
+    const dx = e.clientX - dragState.x, dy = e.clientY - dragState.y;
+    if (!dragState.moved && Math.hypot(dx, dy) > 8) {
+      dragState.moved = true;
+      host.classList.add('dragging', 'dangling');
+      if (Cat.sleeping) { Cat.setPose('sit'); }
+    }
+    if (dragState.moved) {
+      const r = stage.getBoundingClientRect();
+      S.pos.x = clamp((e.clientX - r.left) / r.width, .05, .95);
+      S.pos.y = clamp((e.clientY - r.top) / r.height, .18, posMaxY());
+      Cat.place();
+      if (Math.random() < .2) FX.spawn(e.clientX - r.left, e.clientY - r.top, 'star', 1);
+    }
+  });
+
+  const endDrag = (e) => {
+    if (!dragState) return;
+    const wasDrag = dragState.moved;
+    dragState = null;
+    host.classList.remove('dragging', 'dangling');
+    if (wasDrag) {
+      Cat.temp('landed', 340);
+      host.classList.add('walking');
+      setTimeout(() => host.classList.remove('walking'), 400);
+      say(pick(['哇——被抱起来了', '悬空的感觉好奇怪', '（四只爪子在空中乱蹬）']), { small: true });
+      addStat('mood', 2); addBond(1.2);
+      renderStats(); saveSoon();
+      checkAch();
+    } else {
+      onCatTap(e);
+    }
+    saveState();
+  };
+  host.addEventListener('pointerup', endDrag);
+  host.addEventListener('pointercancel', endDrag);
+
+  host.addEventListener('dblclick', (e) => {
+    e.preventDefault();
+    if (Math.random() < .5) { Cat.roll(); say(pick(['翻肚皮给你看！', '（四爪朝天，尾巴尖轻轻摆）']), { heart: true }); }
+    else { Cat.jump(); say(pick(['跳一下给你看', '看我的弹跳力！'])); }
+    addStat('mood', 6); addGainMini(); renderStats(); saveSoon();
+  });
+
+  host.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const m = $('#ctxMenu');
+    m.style.left = Math.min(e.clientX, window.innerWidth - 170) + 'px';
+    m.style.top = Math.min(e.clientY, window.innerHeight - 260) + 'px';
+    m.classList.add('on');
+  });
+
+  $('#ctxMenu').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ctx]');
+    if (!b) return;
+    const k = b.dataset.ctx;
+    $('#ctxMenu').classList.remove('on');
+    if (k === 'pet') petPart('head', null);
+    else if (k === 'feed') openPanel('food');
+    else if (k === 'play') useToy(S.favToy);
+    else if (k === 'sleep') doCare('sleep');
+    else if (k === 'desktop') toggleDesktop();
+    else if (k === 'settings') openPanel('settings');
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#ctxMenu') && !e.target.closest('#catHost')) $('#ctxMenu').classList.remove('on');
+  });
+}
+function addGainMini() { }
+
+let tapTimer = null, lastTap = 0;
+function onCatTap(e) {
+  if (Cat.sleeping) { Cat.wake(); return; }
+  const part = catPartFromEvent(e);
+  Sound.meow(Math.random() < .5);
+  Cat.temp('happy', 1200);
+
+  const p = S.persona;
+  let line = '';
+  if (S.stats.full < 30 && Math.random() < .5) line = pick(DLG.hungry);
+  else if (S.stats.energy < 25 && Math.random() < .5) line = pick(DLG.sleepy);
+  else line = pick(DLG.pet[p] || DLG.pet['活泼']);
+
+  say(line);
+  addStat('mood', 4); addBond(1.6); gainExp(2);
+  S.counters.pet++;
+  burstAtCat('heart', 6);
+  Cat.pounce();
+  renderStats(); updateBadge(); saveSoon();
+  checkAch();
+}
+
+/* 眼睛跟随鼠标 */
+let mousePos = { x: 0, y: 0 };
+function eyeFollow(e) {
+  mousePos.x = e.clientX; mousePos.y = e.clientY;
+  const host = $('#catHost');
+  if (!host || Cat.sleeping) return;
+  const r = host.getBoundingClientRect();
+  const cx = r.left + r.width * .5, cy = r.top + r.height * .40;
+  const dx = e.clientX - cx, dy = e.clientY - cy;
+  const d = Math.hypot(dx, dy) || 1;
+  const k = Math.min(6, d * .02);
+  const ox = dx / d * k, oy = dy / d * k;
+  const pL = $('#pupilL'), pR = $('#pupilR');
+  if (pL) pL.style.transform = `translate(${ox}px, ${oy}px)`;
+  if (pR) pR.style.transform = `translate(${ox}px, ${oy}px)`;
+  const head = $('#headG');
+  if (head) {
+    const tilt = clamp(dx / 260, -1, 1) * 4;
+    head.style.transform = `rotate(${tilt}deg)`;
+  }
+}
+
+/* =====================================================================
+   全局事件
+   ===================================================================== */
+function bindGlobal() {
+  document.addEventListener('click', (e) => {
+    const openBtn = e.target.closest('[data-open]');
+    if (openBtn) { openPanel(openBtn.dataset.open); return; }
+    const q = e.target.closest('[data-quick]');
+    if (q) {
+      const k = q.dataset.quick;
+      if (k === 'pet') petPart('head', { clientX: 0, clientY: 0 });
+      else if (k === 'feed') openPanel('food');
+      else if (k === 'water') drinkWater();
+      else if (k === 'brush') doCare('brush');
+      else if (k === 'bath') doCare('bath');
+      else if (k === 'clean') doCare('litter');
+      else if (k === 'sleep') doCare('sleep');
+    }
+  });
+  document.addEventListener('mousemove', eyeFollow, { passive: true });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeModal(); $('#ctxMenu').classList.remove('on'); }
+    if (e.key === ' ' && !$('#mask').classList.contains('on')) { e.preventDefault(); petPart('head', { clientX: mousePos.x, clientY: mousePos.y }); }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) saveState();
+    else { lastTick = Date.now(); }
+  });
+  window.addEventListener('beforeunload', saveState);
+  window.addEventListener('resize', () => {
+    Cat.size(); Cat.place(); FX.resize(); placeBubble();
+  });
+  $('#btnTheme').onclick = () => {
+    setTheme(S.settings.theme === 'dark' ? 'light' : 'dark');
+    toast(S.settings.theme === 'dark' ? '🌙 深色模式' : '☀️ 浅色模式');
+  };
+  $('#btnSettings').onclick = () => openPanel('settings');
+  $('#btnDesktop').onclick = () => toggleDesktop();
+  $('#modalClose').onclick = closeModal;
+  $('#mask').addEventListener('click', (e) => { if (e.target.id === 'mask') closeModal(); });
+  $('.pet-meta .nm .edit').onclick = () => openPanel('rename');
+  $('#tbCoins').onclick = () => openPanel('shop');
+  $('#petMoodTag').onclick = () => {
+    const emo = Cat.emotion, m = MOODS[emo];
+    const tips = {
+      hungry: '猫咪饿了，喂点猫粮或罐头吧',
+      thirsty: '该喝水了，点「喝水」就好',
+      sleepy: '可以让它睡一会，体力会恢复',
+      dirty: '去护理面板梳毛或洗澡',
+      sad: '陪它玩一会，心情会好起来',
+      bored: '拿道具逗它一下',
+      love: '你们关系很好，继续保持'
+    };
+    toast(`${m.emo} ${m.name}：${tips[emo] || '猫咪状态不错'}`);
+  };
+  $('#deskScaleUp').onclick = () => { S.settings.scale = clamp(S.settings.scale + .1, .6, 2.2); Cat.size(); Cat.place(); saveState(); };
+  $('#deskScaleDown').onclick = () => { S.settings.scale = clamp(S.settings.scale - .1, .6, 2.2); Cat.size(); Cat.place(); saveState(); };
+  $('#deskQuiet').onclick = () => { S.settings.quiet = !S.settings.quiet; toast(S.settings.quiet ? '已安静' : '音效已开启'); saveState(); };
+  $('#deskExit').onclick = () => toggleDesktop(false);
+}
+
+/* =====================================================================
+   启动
+   ===================================================================== */
+function applySettings() {
+  document.documentElement.setAttribute('data-theme', S.settings.theme || 'light');
+  $('#btnTheme').textContent = S.settings.theme === 'dark' ? '☀️' : '🌙';
+  $('#glassHint').style.opacity = S.settings.showHint ? 1 : 0;
+  if (S.settings.desktop) { document.body.classList.add('desktop-mode'); $('#deskTip').classList.remove('hidden'); }
+}
+function offlineDecay() {
+  const gap = clamp((Date.now() - (S.lastSeen || Date.now())) / 1000, 0, 8 * 3600);
+  if (gap < 60) return;
+  const r = gap * 0.4;
+  S.stats.full = clamp(S.stats.full - r * .016, 20, 100);
+  S.stats.water = clamp(S.stats.water - r * .019, 22, 100);
+  S.stats.clean = clamp(S.stats.clean - r * .006, 25, 100);
+  S.stats.mood = clamp(S.stats.mood - r * .003, 35, 100);
+  S.stats.energy = clamp(S.stats.energy + gap * .002, 0, 100);
+}
+function welcome() {
+  Modal.open('欢迎来到猫咪小屋', '先给它起个名字吧', `
+    <div class="welcome-art">
+      <div class="big">🐱</div>
+      <h3>一只蓝灰色的小猫住进来了</h3>
+      <p>它会记住你、依赖你，也会在你不看它的时候自己发呆</p>
+    </div>
+    <div class="field"><label>猫咪名字</label>
+      <input id="wName" maxlength="10" value="豆豆" placeholder="比如 豆豆、煤球、小灰">
+    </div>
+    <div class="field"><label>性格</label>
+      <div class="persona-grid" id="wPersona">
+        ${Object.keys(PERSONAS).map((k, i) => `<div class="persona ${i === 0 ? 'on' : ''}" data-p="${k}"><span class="e">${PERSONAS[k].emo}</span>${k}</div>`).join('')}
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:14px">所有进度都会保存在这台设备上，换浏览器不会同步。</p>`,
+    `<button class="btn primary" onclick="startWelcome()">开始一起生活</button>`);
+  let picked = '活泼';
+  $$('#wPersona .persona').forEach(el => el.onclick = () => {
+    picked = el.dataset.p;
+    $$('#wPersona .persona').forEach(x => x.classList.toggle('on', x === el));
+  });
+  window.__pickPersona = () => picked;
+}
+function startWelcome() {
+  const v = ($('#wName').value || '').trim() || '豆豆';
+  S.name = v.slice(0, 10);
+  S.persona = window.__pickPersona ? window.__pickPersona() : '活泼';
+  S.firstRun = false;
+  S.stats = { full: 68, water: 66, mood: 80, energy: 82, clean: 80, health: 90, bond: 24 };
+  renderAll(); renderAcc();
+  Sound.meow(true);
+  say('你好呀，我叫' + S.name);
+  toast('🐾 欢迎回家，' + S.name);
+  pushMemory('🌱', '第一次见到' + S.name);
+  checkAch();
+  closeModal();
+  saveState();
+}
+
+function init() {
+  const loaded = loadState();
+  S = loaded || defaultState();
+  ensureTasks();
+  offlineDecay();
+  applySettings();
+  buildStats();
+  Cat.init();
+  applyRoom();
+  renderTopbar();
+  renderStats();
+  renderAcc();
+  renderAvatar();
+  FX.init();
+  bindCat();
+  bindGlobal();
+  scheduleAuto();
+  checkAch();
+  updateBadge();
+  setTimeout(() => { Cat.place(); placeBubble(); }, 200);
+  if (S.firstRun) setTimeout(welcome, 600);
+  else { greet(); }
+  setTimeout(() => { if (!S.firstRun) say(pick(['你回来啦', '等你很久了', '（伸个懒腰）']), { small: true }); }, 1600);
+  saveState();
+}
+window.addEventListener('load', () => {
+  init();
+  setInterval(() => { ensureTasks(); updateBadge(); }, 20000);
+});
+</script>
+</body>
+</html>
